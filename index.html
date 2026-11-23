@@ -45,7 +45,7 @@ footer{border-top:1px solid #1d2550;padding:24px 0 40px;color:var(--muted);font-
 <body>
 <div class="wrap">
   <nav>
-    <a class="logo" href="index.html">turner<span>.io</span></a>
+    <a class="logo" href="https://tekcentralwx.github.io/turner.io/">turner<span>.io</span></a>
     <span class="navtag">Games for ages 10–15</span>
   </nav>
 
@@ -56,7 +56,7 @@ footer{border-top:1px solid #1d2550;padding:24px 0 40px;color:var(--muted);font-
 
   <h2>All games</h2>
   <div class="grid">
-    <a class="game" href="arena-blasters.html">
+    <a class="game" href="games/arena-blasters.html">
       <svg class="thumb" viewBox="0 0 300 200" aria-hidden="true">
         <rect width="300" height="200" fill="#0f1530"/>
         <g stroke="rgba(120,140,220,.12)">
@@ -83,7 +83,7 @@ footer{border-top:1px solid #1d2550;padding:24px 0 40px;color:var(--muted);font-
       </div>
     </a>
 
-    <a class="game" href="cosy-colouring.html">
+    <a class="game" href="games/cosy-colouring.html">
       <svg class="thumb" viewBox="0 0 300 200" aria-hidden="true">
         <rect width="300" height="200" fill="#fff6ec"/>
         <g stroke="#3a2f4a" stroke-width="3" stroke-linejoin="round">
@@ -107,8 +107,32 @@ footer{border-top:1px solid #1d2550;padding:24px 0 40px;color:var(--muted);font-
       <div class="info">
         <h3>Cosy Colouring</h3>
         <p>Colour in cute pictures with brushes, crayons, glitter, stamps and a giant palette.</p>
-        <div class="tags"><span class="tag new">NEW</span><span class="tag">Creative</span><span class="tag">Relaxing</span></div>
+        <div class="tags"><span class="tag">Creative</span><span class="tag">Relaxing</span></div>
         <div class="best"></div>
+        <span class="play">▶ Play</span>
+      </div>
+    </a>
+
+    <a class="game" href="games/bomber.html">
+      <svg class="thumb" viewBox="0 0 300 200" aria-hidden="true">
+        <rect width="300" height="200" fill="#16301f"/>
+        <rect x="20" y="20" width="220" height="160" fill="#383f55"/>
+        <g fill="#5a4a8a" stroke="#6e5ea6" stroke-width="2">
+          <rect x="20" y="20" width="220" height="16"/><rect x="20" y="164" width="220" height="16"/><rect x="20" y="20" width="16" height="160"/><rect x="224" y="20" width="16" height="104"/>
+          <rect x="68" y="36" width="16" height="80"/><rect x="116" y="84" width="16" height="80"/><rect x="164" y="36" width="16" height="64"/><rect x="164" y="116" width="60" height="16"/><rect x="36" y="132" width="48" height="16"/>
+        </g>
+        <path d="M50 60 V100 H100 V148 H148 V108" stroke="#ffd23d" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+        <g transform="translate(148 104)"><ellipse cx="0" cy="3" rx="11" ry="9" fill="#5f8f3e" stroke="#2e4a1d" stroke-width="2"/><circle cx="0" cy="-3" r="8" fill="#466e2b" stroke="#2e4a1d" stroke-width="2"/><ellipse cx="4" cy="-3" rx="4" ry="5" fill="#9fe3ff"/>
+          <circle cx="0" cy="-20" r="7" fill="#1b1d26"/><path d="M4 -26 q5 -6 8 -3" stroke="#c9a36b" stroke-width="2" fill="none"/><circle cx="12" cy="-29" r="3" fill="#ffd23d"/></g>
+        <polygon points="200,60 203,68 212,68 205,73 207,82 200,77 193,82 195,73 188,68 197,68" fill="#ffd23d"/>
+        <g transform="translate(244 140)"><rect x="0" y="-14" width="44" height="28" fill="#1f3f8f" stroke="#0c1a40" stroke-width="2"/><rect x="44" y="-12" width="14" height="24" fill="#2a52b3"/><rect x="36" y="-12" width="6" height="10" fill="#ff3c50"/><rect x="36" y="2" width="6" height="10" fill="#3d8bff"/><text x="18" y="4" font-family="Bungee,sans-serif" font-size="9" fill="#fff" text-anchor="middle">SWAT</text></g>
+        <circle cx="282" cy="134" r="16" fill="rgba(255,60,80,.25)"/><circle cx="282" cy="148" r="16" fill="rgba(61,139,255,.25)"/>
+      </svg>
+      <div class="info">
+        <h3>Bomber</h3>
+        <p>Find the bomb in the maze, dodge the robots and race it to the SWAT truck before time runs out.</p>
+        <div class="tags"><span class="tag new">NEW</span><span class="tag">Maze</span><span class="tag">Puzzle</span></div>
+        <div class="best" id="best-bomber"></div>
         <span class="play">▶ Play</span>
       </div>
     </a>
@@ -138,6 +162,11 @@ try {
   const top = ['hard','normal','easy'].find(k => b[k]);
   if (top) document.getElementById('best-arena').textContent =
     '★ Your best: ' + b[top].tags + ' tags on ' + top[0].toUpperCase() + top.slice(1);
+} catch (e) {}
+try {
+  const b = JSON.parse(localStorage.getItem('turnerio.bomber.best')) || {};
+  const lv = Math.max(0, ...Object.values(b).map(x => x.level || 0));
+  if (lv) document.getElementById('best-bomber').textContent = '★ Your best: reached level ' + lv;
 } catch (e) {}
 </script>
 </body>
