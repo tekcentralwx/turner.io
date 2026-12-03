@@ -765,7 +765,7 @@ function updatePlayer(dt) {
     else if (S.mx > w - edge) look.yaw -= 2.6 * dt * (1 - (w - S.mx) / edge);
   }
   const l = Math.hypot(fx, fz); if (l) { fx /= l; fz /= l; }
-  const sp = (keys.ShiftLeft || keys.ShiftRight) && fz > 0 ? P_SPRINT : P_SPEED;
+  const sp = keys.KeyC && fz > 0 ? P_SPRINT : P_SPEED;
   const sy = Math.sin(look.yaw), cy = Math.cos(look.yaw);
   const vx = (-sy * fz + cy * fx) * sp, vz = (-cy * fz - sy * fx) * sp;
   S.pvx = vx; S.pvz = vz;
@@ -794,7 +794,7 @@ function updatePlayer(dt) {
   camera.position.set(p.x, p.y + EYE, p.z);
   camera.rotation.y = look.yaw; camera.rotation.x = look.pitch + S.recoil;
   S.aimK = S.aimK || 0;
-  const aiming = S.aim && p.alive && S.reloadT <= 0;
+  const aiming = (S.aim || keys.ShiftLeft || keys.ShiftRight) && p.alive && S.reloadT <= 0;
   S.aimK += ((aiming ? 1 : 0) - S.aimK) * Math.min(1, dt * 14);
   const fov = 75 - 43 * S.aimK;
   if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
@@ -914,7 +914,7 @@ function showMenu() {
     <button class="btn" data-act="play">DEPLOY!</button>
     <div class="keys">
       <span><b>W A S D</b> — move</span><span><b>Mouse</b> — look around</span>
-      <span><b>Click</b> — shoot (hold for auto)</span><span><b>Right-click</b> — zoom in &amp; aim</span><span><b>Space</b> — jump · <b>Shift</b> — sprint</span>
+      <span><b>Click</b> — shoot (hold for auto)</span><span><b>Shift</b> (or right-click) — zoom in &amp; aim</span><span><b>Space</b> — jump · <b>C</b> — sprint</span>
       <span><kbd>X</kbd> — reload (only in your base)</span><span><kbd>Enter</kbd> — call team back to base / attack</span>
       <span><kbd>Q</kbd> — spin round to look behind</span><span><b>← →</b> arrow keys — turn</span><span><kbd>Esc</kbd> — pause</span><span><kbd>M</kbd> — mute</span>
     </div>
