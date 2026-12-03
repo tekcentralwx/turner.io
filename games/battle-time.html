@@ -32,7 +32,7 @@ header a{color:var(--ink);text-decoration:none;font-weight:800}
 #scope:before{left:59px;top:0;width:2px;height:120px;-webkit-mask:linear-gradient(#000 0 54px,transparent 54px 66px,#000 66px);mask:linear-gradient(#000 0 54px,transparent 54px 66px,#000 66px)}
 #scope:after{top:59px;left:0;height:2px;width:120px;-webkit-mask:linear-gradient(90deg,#000 0 54px,transparent 54px 66px,#000 66px);mask:linear-gradient(90deg,#000 0 54px,transparent 54px 66px,#000 66px)}
 #scope i{position:absolute;left:58px;top:58px;width:4px;height:4px;border-radius:50%;background:rgba(170,178,192,.95)}
-#scopeVig{inset:0;background:radial-gradient(circle at 50% 50%,transparent 38%,rgba(0,0,0,.45) 70%);opacity:0;transition:opacity .12s}
+#scopeVig{inset:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent min(36vw,40vh),rgba(10,12,18,.96) calc(min(36vw,40vh) + 2px));opacity:0}
 #hit{left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);opacity:0;transition:opacity .15s}
 #hit:before,#hit:after{content:"";position:absolute;background:#ffd23d}
 #hit:before{left:16px;top:0;width:3px;height:34px}
@@ -103,7 +103,7 @@ header a{color:var(--ink);text-decoration:none;font-weight:800}
 <div id="game">
   <div class="hud" id="vign"></div>
   <canvas class="hud" id="mini" width="220" height="140"></canvas>
-  <div class="hud" id="top"><span class="sc b" id="sb">0</span><div class="mid"><b id="clock">6:00</b>FIRST TO 50</div><span class="sc r" id="sr">0</span></div>
+  <div class="hud" id="top"><span class="sc b" id="sb">0</span><div class="mid"><b id="clock">6:00</b>FIRST TO 100</div><span class="sc r" id="sr">0</span></div>
   <div class="hud" id="order">⚔️ ATTACK! — press <b>Enter</b> to call your team back to base</div>
   <div class="hud" id="feed"></div>
   <div class="hud" id="cross"><i></i></div>
@@ -114,7 +114,7 @@ header a{color:var(--ink);text-decoration:none;font-weight:800}
   <div class="hud" id="prompt"></div>
   <div class="hud" id="lockHint">🖱️ Click once to grab the mouse — then just move it to look around</div>
   <div class="hud" id="hp"><div class="lab"><span>HEALTH</span><b id="hpn">100</b></div><div class="bar"><i id="hpb"></i></div></div>
-  <div class="hud" id="ammo"><div class="n" id="ammon">40<small> / 40</small></div><div class="t" id="ammot">RELOAD AT YOUR BASE: <kbd>X</kbd></div></div>
+  <div class="hud" id="ammo"><div class="n" id="ammon">40<small> / 40</small></div><div class="t" id="ammot">SNIPER · <kbd>X</kbd> RELOAD</div></div>
   <div class="hud" id="dead"><h2>KNOCKED OUT!</h2><p id="deadt">Back to base in 5…</p></div>
   <div class="overlay" id="overlay"></div>
 </div>
@@ -138,9 +138,9 @@ const DIFF = {
   normal: { label: 'Normal', note: 'A fair fight',        acc: .38, react: .5,  dmg: 13 },
   hard:   { label: 'Hard',   note: 'Sharp-shooting bots', acc: .52, react: .3,  dmg: 16 }
 };
-const TEAM_SIZE = 20, WIN_SCORE = 50, MATCH_TIME = 360;
+const TEAM_SIZE = 20, WIN_SCORE = 100, MATCH_TIME = 420;
 const P_SPEED = 6.8, P_SPRINT = 10, BOT_SPEED = 5.4, GRAV = 24, JUMP_V = 8.2, STEP = .56, RAD = .4, HEIGHT = 1.75, EYE = 1.62;
-const MAG = 40, P_FIRE = .11, P_DMG = 25, HEAD_DMG = 50, BOT_MAG = 30;
+const MAG = 40, P_FIRE = .85, P_DMG = 80, HEAD_DMG = 200, BOT_MAG = 30, RELOAD_T = 1.8, ZOOM_FOV = 22;
 const BEST_KEY = 'turnerio.battletime.best';
 
 // ================= World definition =================
@@ -153,54 +153,66 @@ function box(x1, y1, z1, x2, y2, z2, opts = {}) {
 const visBoxes = []; // {b, mat}
 const vbox = (mat, ...a) => { const b = box(...a); visBoxes.push({ b, mat }); return b; };
 
-// warehouse shell
-const WX = 65, WZ = 40, WH = 16;
+// warehouse shell (extra ground behind each base)
+const WX = 74, WZ = 40, WH = 16;
 vbox('wall', -WX - 1, 0, -WZ - 1, -WX, WH, WZ + 1);
 vbox('wall', WX, 0, -WZ - 1, WX + 1, WH, WZ + 1);
 vbox('wall', -WX, 0, -WZ - 1, WX, WH, -WZ);
 vbox('wall', -WX, 0, WZ, WX, WH, WZ + 1);
 
 // bases: s = -1 blue (left), +1 red (right). v = distance from centre line.
-const BASE = { blue: { s: -1 }, red: { s: 1 } };
+// Front has 2 big windows, entrances are on both sides, stairs run up the OUTSIDE on the right-hand side.
+const BASE = { blue: { s: -1, zs: 1 }, red: { s: 1, zs: -1 } };
 const STAIR_STEPS = 12, STEP_H = .45, STEP_RUN = .9;
-function baseBox(s, mat, v1, y1, z1, v2, y2, z2, opts) { return vbox(mat, s * v1, y1, z1, s * v2, y2, z2, opts); }
 for (const team of ['blue', 'red']) {
-  const s = BASE[team].s, enemy = team === 'blue' ? 'red' : 'blue', wm = team + 'Wall', tm = team + 'Trim';
-  baseBox(s, wm, 59.4, 0, -12, 60, 5, 12);
-  baseBox(s, wm, 42, 0, -12, 60, 5, -11.4);
-  baseBox(s, wm, 42, 0, 11.4, 60, 5, 12);
-  baseBox(s, wm, 42, 0, -11.4, 42.6, 5, -8);
-  baseBox(s, wm, 42, 0, -4, 42.6, 5, 4);
-  baseBox(s, wm, 42, 0, 8, 42.6, 5, 11.4);
-  baseBox(s, tm, 42, 3, -8, 42.6, 5, -4);
-  baseBox(s, tm, 42, 3, 4, 42.6, 5, 8);
-  // force fields in doorways: block enemy only, bullets pass
-  BASE[team].fields = [box(s * 42, 0, -8, s * 42.6, 3, -4, { only: enemy }), box(s * 42, 0, 4, s * 42.6, 3, 8, { only: enemy })];
-  // roof (hole above stairs)
-  baseBox(s, 'roof', 42, 5, -12, 60, 5.4, 9.2);
-  baseBox(s, 'roof', 58, 5, 9.2, 60, 5.4, 12);
-  baseBox(s, 'roof', 42, 5, 9.2, 46.2, 5.4, 12);
-  baseBox(s, 'roof', 46.2, 5, 11.4, 58, 5.4, 12);
-  // stairs (solid steps)
-  for (let i = 0; i < STAIR_STEPS; i++) baseBox(s, i % 2 ? 'step' : 'step2', 57 - (i + 1) * STEP_RUN, 0, 9.4, 57 - i * STEP_RUN, (i + 1) * STEP_H, 11.4);
-  // roof railings
-  baseBox(s, tm, 42, 5.4, -12, 42.3, 6.2, 12);
-  baseBox(s, tm, 59.7, 5.4, -12, 60, 6.2, 12);
-  baseBox(s, tm, 42.3, 5.4, -12, 59.7, 6.2, -11.7);
-  baseBox(s, tm, 42.3, 5.4, 11.7, 59.7, 6.2, 12);
-  baseBox(s, tm, 47.4, 5.4, 8.9, 58.3, 6.2, 9.2);
-  baseBox(s, tm, 58, 5.4, 9.2, 58.3, 6.2, 11.7);
-  BASE[team].v = v => s * v;
-  BASE[team].stairBottom = { x: s * 58.3, z: 10.4 };
-  BASE[team].stairTop = { x: s * 46.5, z: 10.4 };
+  const s = BASE[team].s, zs = BASE[team].zs, enemy = team === 'blue' ? 'red' : 'blue', wm = team + 'Wall', tm = team + 'Trim';
+  const bb = (mat, v1, y1, z1, v2, y2, z2, opts) => mat ? vbox(mat, s * v1, y1, z1, s * v2, y2, z2, opts) : box(s * v1, y1, z1, s * v2, y2, z2, opts);
+  const fields = [];
+  // back wall
+  bb(wm, 59.4, 0, -12, 60, 5, 12);
+  // side walls with a doorway near the front on each side
+  for (const side of [-1, 1]) {
+    const z1 = side > 0 ? 11.4 : -12, z2 = side > 0 ? 12 : -11.4;
+    bb(wm, 42, 0, z1, 43, 5, z2);
+    bb(wm, 45.6, 0, z1, 60, 5, z2);
+    bb(tm, 43, 3, z1, 45.6, 5, z2);
+    fields.push(bb(null, 43, 0, z1 - (side > 0 ? 0 : .02), 45.6, 3, z2 + (side > 0 ? .02 : 0), { only: enemy }));
+  }
+  // front wall with two big windows
+  bb(wm, 42, 0, -12, 42.6, 5, -9);
+  bb(wm, 42, 0, -3, 42.6, 5, 3);
+  bb(wm, 42, 0, 9, 42.6, 5, 12);
+  bb(wm, 42, 0, -9, 42.6, 1.1, -3); bb(wm, 42, 0, 3, 42.6, 1.1, 9);
+  bb(tm, 42, 3.4, -9, 42.6, 5, -3); bb(tm, 42, 3.4, 3, 42.6, 5, 9);
+  bb(tm, 41.9, 1.1, -9, 42.7, 1.25, -3); bb(tm, 41.9, 1.1, 3, 42.7, 1.25, 9);
+  fields.push(bb(null, 42, 1.1, -9, 42.6, 3.4, -3, { only: enemy, window: true }), bb(null, 42, 1.1, 3, 42.6, 3.4, 9, { only: enemy, window: true }));
+  // roof
+  bb('roof', 42, 5, -12, 60, 5.4, 12);
+  // stairs outside, on the right-hand side (bottom at the back, top at the front)
+  const sz1 = zs > 0 ? 12 : -14, sz2 = zs > 0 ? 14 : -12;
+  for (let i = 0; i < STAIR_STEPS; i++) bb(i % 2 ? 'step' : 'step2', 57 - (i + 1) * STEP_RUN, 0, sz1, 57 - i * STEP_RUN, (i + 1) * STEP_H, sz2);
+  bb('roof', 42, 5, sz1, 46.2, 5.4, sz2);                                       // landing at the top
+  bb(tm, 42, 5.4, zs > 0 ? 13.7 : -14, 57, 6.2, zs > 0 ? 14 : -13.7);          // outer handrail
+  bb(tm, 42, 5.4, sz1, 42.3, 6.2, sz2);                                         // end rail
+  // the other team can't use your stairs
+  BASE[team].stairField = box(s * 41.6, 0, zs > 0 ? 12 : -14.6, s * 58.8, 7, zs > 0 ? 14.6 : -12, { only: enemy });
+  // roof railings (gap at the top of the stairs)
+  bb(tm, 42, 5.4, -12, 42.3, 6.2, 12);
+  bb(tm, 59.7, 5.4, -12, 60, 6.2, 12);
+  bb(tm, 42.3, 5.4, zs > 0 ? -12 : 11.7, 59.7, 6.2, zs > 0 ? -11.7 : 12);
+  const rz1 = zs > 0 ? 11.7 : -12, rz2 = zs > 0 ? 12 : -11.7;
+  bb(tm, 47.4, 5.4, rz1, 59.7, 6.2, rz2);
+  BASE[team].fields = fields;
+  BASE[team].stairBottom = { x: s * 58.4, z: zs * 13 };
+  BASE[team].stairTop = { x: s * 46.6, z: zs * 13 };
   BASE[team].center = { x: s * 51, z: 0 };
   BASE[team].spawns = [];
-  for (let v = 45; v <= 57; v += 2) for (let z = -10; z <= 7; z += 2) BASE[team].spawns.push({ x: s * v, z });
+  for (let v = 45; v <= 57; v += 2) for (let z = -10; z <= 10; z += 2.5) BASE[team].spawns.push({ x: s * v, z });
   BASE[team].roofSpots = [];
-  for (let z = -10; z <= 7; z += 2.5) BASE[team].roofSpots.push({ x: s * 43.3, z, roof: true });
+  for (let z = -10; z <= 10; z += 2.5) BASE[team].roofSpots.push({ x: s * 43.3, z, roof: true });
   BASE[team].inside = (x, z) => x * s >= 42 && x * s <= 60 && z >= -12 && z <= 12;
 }
-// shipping containers
+// shipping containers (one red, one blue)
 const CONTAINERS = [
   vbox('contA', -11, 0, -17, 1, 2.9, -14.4),
   vbox('contB', -1, 0, 14.4, 11, 2.9, 17)
@@ -388,6 +400,36 @@ const crateTex = canvasTex(64, 64, (g, w, h) => {
   g.strokeStyle = '#6e4520'; g.lineWidth = 5; g.strokeRect(2, 2, w - 4, h - 4);
   g.beginPath(); g.moveTo(4, 4); g.lineTo(w - 4, h - 4); g.stroke();
 });
+// white walls with team spray paint
+function sprayTex(team, variant) {
+  const col = team === 'blue' ? [40, 110, 255] : [235, 45, 70], c2 = team === 'blue' ? [120, 200, 255] : [255, 176, 46];
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  let seed = variant * 9301 + (team === 'blue' ? 7 : 3);
+  const R = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  return canvasTex(512, 256, (g, w, h) => {
+    g.fillStyle = '#f1f1ee'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(0,0,0,${R() * .04})`; g.fillRect(R() * w, R() * h, 3, 3); }
+    g.fillStyle = 'rgba(0,0,0,.06)'; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 2, h);
+    const blob = (x, y, r, c, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rgba(c, a)); gr.addColorStop(.6, rgba(c, a * .6)); gr.addColorStop(1, rgba(c, 0)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+    const drip = (x, y, len, c) => { g.strokeStyle = rgba(c, .85); g.lineWidth = 3 + R() * 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + len); g.stroke(); g.fillStyle = rgba(c, .9); g.beginPath(); g.arc(x, y + len, g.lineWidth * .7, 0, Math.PI * 2); g.fill(); };
+    // big sprayed swooshes
+    for (let k = 0; k < 3; k++) {
+      let x = R() * w, y = 40 + R() * (h - 120); const c = k % 2 ? c2 : col;
+      for (let i = 0; i < 26; i++) { blob(x, y, 18 + R() * 14, c, .5); x += 8 + R() * 6; y += Math.sin(i / 3 + k) * 6; }
+      if (team === 'blue') for (let i = 0; i < 4; i++) drip(x - R() * 180, y + 10, 20 + R() * 60, c);
+    }
+    // sprayed tag
+    g.save(); g.translate(w * (.3 + R() * .4), h * (.45 + R() * .15)); g.rotate(-.12 + R() * .24);
+    g.font = '86px Bungee, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const word = variant % 3 === 0 ? (team === 'blue' ? 'BLUE' : 'RED') : variant % 3 === 1 ? (team === 'blue' ? 'TEAM B' : 'TEAM R') : '★';
+    g.shadowColor = rgba(col, .9); g.shadowBlur = 16; g.lineWidth = 10; g.strokeStyle = rgba(col, .9); g.strokeText(word, 0, 0);
+    g.shadowBlur = 0; g.fillStyle = rgba(c2, .95); g.fillText(word, 0, 0);
+    g.restore();
+    for (let i = 0; i < (team === 'blue' ? 40 : 8); i++) { g.fillStyle = rgba(R() < .5 ? col : c2, .7); g.beginPath(); g.arc(R() * w, R() * h, 1 + R() * 3, 0, Math.PI * 2); g.fill(); }
+  });
+}
+const SPRAY = { blue: [0, 1, 2].map(v => sprayTex('blue', v)), red: [0, 1, 2].map(v => sprayTex('red', v)) };
+let sprayI = 0;
 const MATS = {
   wall: new THREE.MeshLambertMaterial({ map: wallTex, color: 0xb9c2d6 }),
   blueWall: new THREE.MeshLambertMaterial({ color: 0x3f6fc4 }),
@@ -397,8 +439,8 @@ const MATS = {
   roof: new THREE.MeshLambertMaterial({ color: 0x5b6170 }),
   step: new THREE.MeshLambertMaterial({ color: 0x9aa1b0 }),
   step2: new THREE.MeshLambertMaterial({ color: 0x8a91a0 }),
-  contA: new THREE.MeshLambertMaterial({ map: contTex('#c8553d') }),
-  contB: new THREE.MeshLambertMaterial({ map: contTex('#2a8f8a') }),
+  contA: new THREE.MeshLambertMaterial({ map: contTex('#c62f3a') }),
+  contB: new THREE.MeshLambertMaterial({ map: contTex('#2f63c9') }),
   crate: new THREE.MeshLambertMaterial({ map: crateTex }),
   pillar: new THREE.MeshLambertMaterial({ color: 0xd9a52b })
 };
@@ -407,6 +449,11 @@ for (const { b, mat } of visBoxes) {
   const m = new THREE.Mesh(unitBox, MATS[mat]);
   m.scale.set(b.maxx - b.minx, b.maxy - b.miny, b.maxz - b.minz);
   m.position.set((b.minx + b.maxx) / 2, (b.miny + b.maxy) / 2, (b.minz + b.maxz) / 2);
+  if (mat === 'blueWall' || mat === 'redWall') {
+    const team = mat === 'blueWall' ? 'blue' : 'red', len = Math.max(b.maxx - b.minx, b.maxz - b.minz), hh = b.maxy - b.miny;
+    const t = SPRAY[team][sprayI++ % 3].clone(); t.needsUpdate = true; t.repeat.set(Math.max(.3, len / 10), Math.max(.25, hh / 5));
+    m.material = new THREE.MeshLambertMaterial({ map: t });
+  }
   if (mat === 'wall') { const t = wallTex.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, (b.maxx - b.minx + b.maxz - b.minz) / 4), WH / 4); m.material = new THREE.MeshLambertMaterial({ map: t, color: 0xb9c2d6 }); }
   scene.add(m);
 }
@@ -425,10 +472,10 @@ for (const team of ['blue', 'red']) {
 const ceil = new THREE.Mesh(new THREE.PlaneGeometry(WX * 2, WZ * 2), new THREE.MeshLambertMaterial({ color: 0x2b3142 }));
 ceil.rotation.x = Math.PI / 2; ceil.position.y = WH; scene.add(ceil);
 const beamMat = new THREE.MeshLambertMaterial({ color: 0x3d4559 });
-for (let x = -60; x <= 60; x += 15) { const m = new THREE.Mesh(unitBox, beamMat); m.scale.set(.6, .8, WZ * 2); m.position.set(x, WH - .5, 0); scene.add(m); }
+for (let x = -WX + 4; x <= WX - 4; x += 14.5) { const m = new THREE.Mesh(unitBox, beamMat); m.scale.set(.6, .8, WZ * 2); m.position.set(x, WH - .5, 0); scene.add(m); }
 const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff3cf });
 const coneMat = new THREE.MeshBasicMaterial({ color: 0xfff3cf, transparent: true, opacity: .05, depthWrite: false });
-for (let x = -52.5; x <= 52.5; x += 15) for (const z of [-20, 0, 20]) {
+for (let x = -WX + 11; x <= WX - 11; x += 14.5) for (const z of [-20, 0, 20]) {
   const m = new THREE.Mesh(unitBox, lampMat); m.scale.set(2.4, .25, .7); m.position.set(x, WH - 1.4, z); scene.add(m);
   const c = new THREE.Mesh(new THREE.CylinderGeometry(1, 6, WH - 1.5, 16, 1, true), coneMat); c.position.set(x, (WH - 1.5) / 2, z); scene.add(c);
 }
@@ -437,7 +484,7 @@ const fieldMeshes = [];
 for (const team of ['blue', 'red']) {
   const col = team === 'blue' ? 0x4da3ff : 0xff5a6a;
   for (const f of BASE[team].fields) {
-    const m = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .22, depthWrite: false }));
+    const m = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .22, depthWrite: false })); m.userData.k = f.window ? .4 : 1;
     m.scale.set(f.maxx - f.minx + .02, f.maxy - f.miny, f.maxz - f.minz); m.position.set((f.minx + f.maxx) / 2, (f.miny + f.maxy) / 2, (f.minz + f.maxz) / 2);
     scene.add(m); fieldMeshes.push(m);
   }
@@ -445,8 +492,8 @@ for (const team of ['blue', 'red']) {
     g.fillStyle = team === 'blue' ? '#1d3f86' : '#7d1b22'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#fff'; g.font = '64px Bungee, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(team.toUpperCase() + ' BASE', w / 2, h / 2 + 4);
   });
-  const sm = new THREE.Mesh(new THREE.PlaneGeometry(8, 2), new THREE.MeshBasicMaterial({ map: sign }));
-  const s = BASE[team].s; sm.position.set(s * 41.95, 4, 0); sm.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(sm);
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.4), new THREE.MeshBasicMaterial({ map: sign }));
+  const s = BASE[team].s; sm.position.set(s * 41.95, 4.2, 0); sm.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(sm);
   // flag on roof
   const pole = new THREE.Mesh(unitBox, new THREE.MeshLambertMaterial({ color: 0xdddddd })); pole.scale.set(.15, 4, .15); pole.position.set(s * 58, 7.4, -10); scene.add(pole);
   const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.4), new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide })); flag.position.set(s * 58, 8.6, -8.8); flag.rotation.y = Math.PI / 2; scene.add(flag);
@@ -541,7 +588,7 @@ function makeAgent(team, isPlayer, idx) {
 function spawnAgent(a) {
   const B = BASE[a.team], sp = B.spawns[Math.floor(Math.random() * B.spawns.length)];
   a.x = sp.x + rand(-.4, .4); a.z = sp.z + rand(-.4, .4); a.y = 0; a.vy = 0; a.hp = 100; a.alive = true;
-  a.ammo = a.isPlayer ? MAG : BOT_MAG; a.target = null; a.seeT = 0; a.path = null; a.goal = null; a.climb = null; a.deadT = 0;
+  a.ammo = a.isPlayer ? MAG : BOT_MAG; a.reloadT = 0; a.roofT = !a.isPlayer && Math.random() < .15 ? rand(15, 25) : 0; a.target = null; a.seeT = 0; a.path = null; a.goal = null; a.climb = null; a.deadT = 0;
   a.yaw = a.team === 'blue' ? Math.PI / 2 : -Math.PI / 2;
   if (a.mesh) { a.mesh.visible = true; a.mesh.rotation.set(0, a.yaw, 0); a.mesh.position.set(a.x, a.y, a.z); }
   if (a.isPlayer) { look.yaw = -Math.PI / 2; look.pitch = 0; }
@@ -555,7 +602,6 @@ function setupMatch() {
   for (const team of ['blue', 'red']) {
     const bots = agents.filter(a => !a.isPlayer && a.team === team), B = BASE[team];
     bots.forEach((b, i) => {
-      if (i < 3) b.role = 'roof';
       b.roofSpot = B.roofSpots[(i * 3) % B.roofSpots.length];
       b.homeSpot = B.spawns[(i * 7) % B.spawns.length];
     });
@@ -570,23 +616,24 @@ function setupMatch() {
 // ================= Bot AI =================
 const enemyOf = t => t === 'blue' ? 'red' : 'blue';
 function chooseAttackGoal(b) {
-  const s = b.team === 'blue' ? 1 : -1;
+  const s = b.team === 'blue' ? 1 : -1;   // direction of the enemy base
   for (let k = 0; k < 30; k++) {
     let x, z;
     const r = Math.random();
-    if (r < .25) { x = s * rand(34, 39); z = Math.random() < .5 ? rand(-9, -3) : rand(3, 9); }  // pressure enemy doors
-    else if (r < .6) { x = s * rand(-8, 30); z = rand(-36, 36); }
-    else { x = s * rand(-25, 12); z = rand(-36, 36); }
-    if (!blockedXZ(b.team, x, z)) return { x, z };
+    if (r < .22) { x = s * rand(32, 40); z = rand(-11, 11); }                              // in front of enemy base windows
+    else if (r < .4) { x = s * rand(43, 58); z = (Math.random() < .5 ? -1 : 1) * rand(15, 19); }  // by the side entrances
+    else if (r < .5) { x = s * rand(62, 71); z = rand(-11, 11); }                           // round the back
+    else if (r < .65 && b.team === 'red' && player && player.alive) { x = player.x + rand(-6, 6); z = player.z + rand(-6, 6); } // hunt the player
+    else if (r < .85) { x = s * rand(5, 32); z = rand(-36, 36); }
+    else { x = s * rand(-12, 8); z = rand(-36, 36); }
+    if (Math.abs(x) < WX - 1 && Math.abs(z) < WZ - 1 && !blockedXZ(b.team, x, z)) return { x, z };
   }
   return { x: 0, z: 0 };
 }
 function wantedGoal(b) {
-  const B = BASE[b.team];
-  if (b.ammo <= 0 || b.hp < 35 || b.resupplying) { b.resupplying = true; return b.role === 'roof' ? b.roofSpot : b.homeSpot; }
-  if (b.team === 'blue' && S.order === 'regroup') return b.role === 'roof' || b.idx % 4 === 0 ? b.roofSpot : b.homeSpot;
-  if (b.role === 'roof') return b.roofSpot;
-  if (!b.attackGoal || b.goalT <= 0 || Math.hypot(b.attackGoal.x - b.x, b.attackGoal.z - b.z) < 2) { b.attackGoal = chooseAttackGoal(b); b.goalT = rand(12, 22); }
+  if (b.team === 'blue' && S.order === 'regroup') return b.idx % 4 === 0 ? b.roofSpot : b.homeSpot;
+  if (b.roofT > 0) return b.roofSpot;   // sometimes a bot goes up on the roof for a while
+  if (!b.attackGoal || b.goalT <= 0 || Math.hypot(b.attackGoal.x - b.x, b.attackGoal.z - b.z) < 2) { b.attackGoal = chooseAttackGoal(b); b.goalT = rand(10, 18); }
   return b.attackGoal;
 }
 function steerFloor(b, g) {
@@ -630,6 +677,7 @@ function botShoot(b, t) {
   const d = Math.hypot(t.x - b.x, t.z - b.z, t.y - b.y);
   let acc = b.team === 'red' ? D.acc : .38;
   acc *= clamp(1.05 - d / 75, .15, 1);
+  if (!t.isPlayer) acc *= .7;
   if (t.isPlayer) { acc *= .8; if (Math.hypot(S.pvx || 0, S.pvz || 0) > 4) acc *= .7; }
   const hit = Math.random() < acc;
   const fy = Math.sin(b.yaw), from = { x: b.x + Math.sin(b.yaw) * .9 + Math.cos(b.yaw) * .18, y: b.y + 1.22, z: b.z + Math.cos(b.yaw) * .9 - Math.sin(b.yaw) * .18 };
@@ -642,36 +690,43 @@ function botShoot(b, t) {
 }
 function updateBot(b, dt) {
   const D = DIFF[S.diff];
-  b.thinkT -= dt; b.goalT -= dt; b.repath = (b.repath || 0) - dt; b.fireCd -= dt;
+  b.thinkT -= dt; b.goalT -= dt; b.repath = (b.repath || 0) - dt; b.fireCd -= dt; b.chaseT = (b.chaseT || 0) - dt;
   if (b.flashT > 0) { b.flashT -= dt; if (b.flashT <= 0) b.mesh.userData.flash.visible = false; }
   if (b.thinkT <= 0) { b.thinkT = .25 + Math.random() * .1; acquire(b); }
   if (b.target && !b.target.alive) b.target = null;
-  // resupply in base
-  if (BASE[b.team].inside(b.x, b.z)) {
-    b.hp = Math.min(100, b.hp + 25 * dt);
-    if (b.ammo < BOT_MAG) { b.resupplyT += dt; if (b.resupplyT > 1.5) { b.ammo = BOT_MAG; b.resupplyT = 0; } }
-    if (b.resupplying && b.ammo >= BOT_MAG && b.hp >= 95) b.resupplying = false;
-  } else b.resupplyT = 0;
+  // reload anywhere
+  if (b.ammo <= 0 && !(b.reloadT > 0)) b.reloadT = 2;
+  if (b.reloadT > 0) { b.reloadT -= dt; if (b.reloadT <= 0) b.ammo = BOT_MAG; }
+  if (BASE[b.team].inside(b.x, b.z)) b.hp = Math.min(100, b.hp + 25 * dt);
+  const onRoof = b.y > 4.6;
+  if (b.roofT > 0 && onRoof) b.roofT -= dt;
   const g = wantedGoal(b);
   let dir = steer(b, g);
   let speed = BOT_SPEED;
   const t = b.target;
-  if (t && !b.resupplying) {
+  if (t) {
     b.seeT += dt;
-    const tx = t.x - b.x, tz = t.z - b.z, d = Math.hypot(tx, tz);
+    const tx = t.x - b.x, tz = t.z - b.z, d = Math.hypot(tx, tz) || 1;
     const want = Math.atan2(tx, tz);
     let diff = want - b.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
     b.yaw += clamp(diff, -6 * dt, 6 * dt);
     b.strafeT -= dt; if (b.strafeT <= 0) { b.strafeT = rand(.5, 1.4); b.strafe = Math.random() < .5 ? 1 : -1; }
-    const side = { x: tz / (d || 1) * b.strafe, z: -tx / (d || 1) * b.strafe };
-    const inPlace = b.role === 'roof' || (b.team === 'blue' && S.order === 'regroup');
-    if (inPlace) { dir = dir ? { x: dir.x * .6 + side.x * .3, z: dir.z * .6 + side.z * .3 } : (b.y > 4.6 ? { x: side.x * .25, z: side.z * .25 } : side); speed = BOT_SPEED * .6; }
-    else if (d < 14) { dir = side; speed = BOT_SPEED * .7; }
-    else { dir = dir ? { x: dir.x * .55 + side.x * .45, z: dir.z * .55 + side.z * .45 } : side; speed = BOT_SPEED * .65; }
-    if (b.seeT > D.react && b.fireCd <= 0 && Math.abs(diff) < .3 && b.ammo > 0) { b.fireCd = rand(.28, .5); botShoot(b, t); }
+    const side = { x: tz / d * b.strafe, z: -tx / d * b.strafe }, toward = { x: tx / d, z: tz / d };
+    const holding = (b.team === 'blue' && S.order === 'regroup') || onRoof || b.climb;
+    if (holding) {
+      if (!b.climb) { dir = dir ? { x: dir.x * .6 + side.x * .3, z: dir.z * .6 + side.z * .3 } : { x: side.x * (onRoof ? .25 : 1), z: side.z * (onRoof ? .25 : 1) }; speed = BOT_SPEED * .6; }
+    } else if (d > 20) {
+      // push forward towards the enemy
+      if (!b.chase || b.chaseT <= 0) { b.chase = { x: t.x, z: t.z }; b.chaseT = 1.5; }
+      const c = steerFloor(b, b.chase) || toward;
+      dir = { x: c.x * .8 + side.x * .35, z: c.z * .8 + side.z * .35 }; speed = BOT_SPEED * .9;
+    } else if (d > 9) { dir = { x: side.x * .8 + toward.x * .4, z: side.z * .8 + toward.z * .4 }; speed = BOT_SPEED * .75; }
+    else { dir = side; speed = BOT_SPEED * .7; }
+    if (b.seeT > D.react && b.fireCd <= 0 && Math.abs(diff) < .3 && b.ammo > 0 && !(b.reloadT > 0)) { b.fireCd = rand(.28, .5); botShoot(b, t); }
   } else if (dir) {
     const want = Math.atan2(dir.x, dir.z); let diff = want - b.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); b.yaw += clamp(diff, -8 * dt, 8 * dt);
   }
+  if (dir) { const l = Math.hypot(dir.x, dir.z) || 1; if (l > 1) { dir.x /= l; dir.z /= l; } }
   // separation
   let px = 0, pz = 0;
   for (const o of agents) { if (o === b || !o.alive || Math.abs(o.y - b.y) > 1) continue; const dx = b.x - o.x, dz = b.z - o.z, d2 = dx * dx + dz * dz; if (d2 < .7 && d2 > 1e-4) { const d = Math.sqrt(d2); px += dx / d * (.84 - d); pz += dz / d * (.84 - d); } }
@@ -681,7 +736,7 @@ function updateBot(b, dt) {
   b.walk = moved && dir ? b.walk + dt * speed * 1.6 : b.walk * .9;
   // stuck detection
   b.stuckT += dt;
-  if (b.stuckT > 1.2) { if (dir && Math.hypot(b.x - b.lx, b.z - b.lz) < .4) { b.repath = 0; b.strafe *= -1; if (!b.target) b.attackGoal = null; } b.lx = b.x; b.lz = b.z; b.stuckT = 0; }
+  if (b.stuckT > 1.2) { if (dir && Math.hypot(b.x - b.lx, b.z - b.lz) < .4) { b.repath = 0; b.strafe *= -1; b.chaseT = 0; if (!b.target) b.attackGoal = null; } b.lx = b.x; b.lz = b.z; b.stuckT = 0; }
   // mesh
   const m = b.mesh; m.position.set(b.x, b.y, b.z); m.rotation.y = b.yaw;
   const sw = Math.sin(b.walk * 4) * .7 * Math.min(1, speed / BOT_SPEED);
@@ -716,18 +771,25 @@ function addFeed(by, t, head) {
 
 // ================= Player =================
 const gun = new THREE.Group();
-{ const body = new THREE.Mesh(new THREE.BoxGeometry(.12, .14, .62), new THREE.MeshLambertMaterial({ color: 0x2b2f3a })); body.position.z = -.2; gun.add(body);
-  const grip = new THREE.Mesh(new THREE.BoxGeometry(.08, .16, .1), new THREE.MeshLambertMaterial({ color: 0x1d3f86 })); grip.position.set(0, -.12, -.02); gun.add(grip);
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(.13, .04, .4), new THREE.MeshBasicMaterial({ color: 0x4da3ff })); stripe.position.set(0, .08, -.25); gun.add(stripe);
-  const fl = new THREE.Mesh(new THREE.BoxGeometry(.14, .14, .14), new THREE.MeshBasicMaterial({ color: 0xfff1a0 })); fl.position.z = -.58; fl.visible = false; gun.add(fl); gun.userData.flash = fl; }
-gun.scale.setScalar(.6); gun.position.set(.2, -.2, -.36); camera.add(gun);
+{ const dark = new THREE.MeshLambertMaterial({ color: 0x23262f }), mid = new THREE.MeshLambertMaterial({ color: 0x3a3f4c }), blue = new THREE.MeshLambertMaterial({ color: 0x2f6fe0 });
+  const part = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); gun.add(m); return m; };
+  part(.11, .13, .5, blue, 0, 0, -.05);            // body
+  part(.1, .16, .3, blue, 0, -.03, .3);             // stock
+  part(.07, .14, .08, dark, 0, -.13, .05);          // grip
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.022, .026, .9, 10), dark); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, .02, -.72); gun.add(barrel);
+  const scope = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .36, 14), mid); scope.rotation.x = Math.PI / 2; scope.position.set(0, .12, -.1); gun.add(scope);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .03, 14), new THREE.MeshBasicMaterial({ color: 0x6fd0ff })); lens.rotation.x = Math.PI / 2; lens.position.set(0, .12, -.29); gun.add(lens);
+  part(.03, .06, .04, dark, 0, .07, -.02); part(.03, .06, .04, dark, 0, .07, -.2);
+  part(.05, .04, .08, dark, .07, .02, .08);          // bolt handle
+  const fl = new THREE.Mesh(new THREE.BoxGeometry(.16, .16, .16), new THREE.MeshBasicMaterial({ color: 0xfff1a0 })); fl.position.z = -1.2; fl.visible = false; gun.add(fl); gun.userData.flash = fl; }
+gun.scale.setScalar(.55); gun.position.set(.2, -.2, -.36); camera.add(gun);
 
 function inOwnBase(a) { return BASE[a.team].inside(a.x, a.z); }
 function playerShoot() {
   const p = player;
-  S.shots++; p.ammo--; S.fireCd = P_FIRE; S.recoil = Math.min(.06, S.recoil + .012); sfx.shot();
+  S.shots++; p.ammo--; S.fireCd = P_FIRE; S.recoil = Math.min(.09, S.recoil + .05); sfx.shot();
   gun.userData.flash.visible = true; S.flashT = .04;
-  const sp = S.aimK > .8 ? 0 : .012 * (1 - S.aimK);
+  const sp = S.aimK > .8 ? 0 : .035 * (1 - S.aimK);
   const dir = new THREE.Vector3(rand(-sp, sp), rand(-sp, sp), -1).applyEuler(camera.rotation).normalize();
   const o = camera.position;
   let best = rayWorld(o.x, o.y, o.z, dir.x, dir.y, dir.z, 200), hitA = null, head = false;
@@ -739,8 +801,8 @@ function playerShoot() {
     if (tb < best) { best = tb; hitA = e; head = false; }
   }
   const end = { x: o.x + dir.x * best, y: o.y + dir.y * best, z: o.z + dir.z * best };
-  const mz = new THREE.Vector3(0, 0, -.6); gun.localToWorld(mz);
-  tracer(mz, end, 0x7fe8ff);
+  const mz = new THREE.Vector3(0, .02, -1.15); gun.localToWorld(mz);
+  tracer(mz, end, 0xe8fbff);
   if (hitA) {
     S.hits++; showHit(head); head ? sfx.head() : sfx.hit();
     puff(end.x, end.y, end.z, 0xffd23d, 4, 1.5);
@@ -774,11 +836,14 @@ function updatePlayer(dt) {
   // shooting
   S.fireCd -= dt;
   if (S.reloadT > 0) { S.reloadT -= dt; if (S.reloadT <= 0) { p.ammo = MAG; } }
-  if (S.mouseDown && S.fireCd <= 0 && S.reloadT <= 0) {
-    if (p.ammo > 0) playerShoot(); else { S.fireCd = .3; sfx.empty(); if (!inOwnBase(p)) toast('OUT OF AMMO! Head back to base and press X', '#ff4d5e', 1600); }
+  if (S.mouseDown && !S.fireLatch && S.fireCd <= 0 && S.reloadT <= 0) {
+    S.fireLatch = true;   // sniper: one shot per click
+    if (p.ammo > 0) { playerShoot(); if (p.ammo === 0) setTimeout(() => { if (player === p && p.alive && p.ammo === 0) tryReload(); }, 450); }
+    else { sfx.empty(); tryReload(); }
   }
+  if (!S.mouseDown) S.fireLatch = false;
   if (S.flashT > 0) { S.flashT -= dt; if (S.flashT <= 0) gun.userData.flash.visible = false; }
-  S.recoil = Math.max(0, S.recoil - dt * .25);
+  S.recoil = Math.max(0, S.recoil - dt * .3);
   if (inOwnBase(p)) p.hp = Math.min(100, p.hp + 20 * dt);
   // spotting for minimap
   S.spotTick = (S.spotTick || 0) - dt;
@@ -796,7 +861,7 @@ function updatePlayer(dt) {
   S.aimK = S.aimK || 0;
   const aiming = (S.aim || keys.ShiftLeft || keys.ShiftRight) && p.alive && S.reloadT <= 0;
   S.aimK += ((aiming ? 1 : 0) - S.aimK) * Math.min(1, dt * 14);
-  const fov = 75 - 43 * S.aimK;
+  const fov = 75 - (75 - ZOOM_FOV) * S.aimK;
   if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const on = S.aimK > .6;
   $('#scope').style.display = on ? 'block' : 'none';
@@ -805,6 +870,7 @@ function updatePlayer(dt) {
   const bob = l && p.onGround ? Math.sin(performance.now() / 90) * .015 * (1 - S.aimK) : 0;
   gun.position.set(.2 * (1 - S.aimK) + .04 * S.aimK, -.2 + bob - .07 * S.aimK, -.36 + S.recoil * 1.2 + (S.reloadT > 0 ? .04 : 0));
   gun.rotation.x = S.reloadT > 0 ? -.6 : 0;
+  gun.visible = S.aimK < .85;
 }
 
 // ================= Orders / reload =================
@@ -821,9 +887,8 @@ function updateOrderUI() {
 }
 function tryReload() {
   const p = player; if (!p || !p.alive || S.mode !== 'play') return;
-  if (!inOwnBase(p)) { toast('You can only reload inside your BASE!', '#ff4d5e', 1400); sfx.empty(); return; }
   if (S.reloadT > 0 || p.ammo === MAG) return;
-  S.reloadT = 1.4; sfx.reload();
+  S.reloadT = RELOAD_T; sfx.reload();
 }
 
 // ================= HUD =================
@@ -859,10 +924,9 @@ function updateHud(dt) {
   const hb = $('#hpb'); hb.style.width = p.hp + '%'; hb.style.background = p.hp > 50 ? '' : p.hp > 25 ? '#ffd23d' : '#ff4d5e';
   $('#ammon').innerHTML = `${p.ammo}<small> / ${MAG}</small>`;
   $('#ammo').classList.toggle('empty', p.ammo === 0);
-  $('#ammot').innerHTML = S.reloadT > 0 ? 'RELOADING…' : 'RELOAD AT YOUR BASE: <kbd>X</kbd>';
+  $('#ammot').innerHTML = S.reloadT > 0 ? 'RELOADING…' : 'SNIPER · <kbd>X</kbd> RELOAD';
   const inB = inOwnBase(p), pr = $('#prompt');
-  if (p.alive && inB && p.ammo < MAG && S.reloadT <= 0) { pr.style.display = 'block'; pr.innerHTML = '🏠 You\'re in base — press <kbd>X</kbd> to reload'; }
-  else if (p.alive && p.ammo <= 8 && !inB) { pr.style.display = 'block'; pr.innerHTML = '⚠️ Low ammo — get back to base to reload'; }
+  if (p.alive && p.ammo <= 5 && S.reloadT <= 0) { pr.style.display = 'block'; pr.innerHTML = p.ammo ? 'Low ammo — press <kbd>X</kbd> to reload' : 'Out of ammo — press <kbd>X</kbd> to reload'; }
   else pr.style.display = 'none';
   $('#lockHint').style.display = !look.locked && !look.lockFailed ? 'block' : 'none';
   const t = Math.max(0, Math.ceil(S.time)); $('#clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
@@ -876,7 +940,7 @@ function update(dt) {
   for (const t of tracers) if (t.life > 0) { t.life -= dt; t.line.material.opacity = Math.max(0, t.life / .09); }
   for (let i = puffs.length - 1; i >= 0; i--) { const p = puffs[i]; p.life -= dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; p.vy -= 6 * dt; p.m.material.opacity = Math.max(0, p.life / p.max); if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); puffs.splice(i, 1); } }
   const tt = performance.now() / 1000;
-  fieldMeshes.forEach((m, i) => m.material.opacity = .16 + Math.sin(tt * 3 + i) * .07);
+  fieldMeshes.forEach((m, i) => m.material.opacity = (.16 + Math.sin(tt * 3 + i) * .07) * m.userData.k);
   for (const tm of ['blue', 'red']) BASE[tm].flag.rotation.y = Math.PI / 2 + Math.sin(tt * 2) * .15;
   if (S.mode !== 'play') return;
   S.time -= dt; if (S.time <= 0) { S.time = 0; endMatch(); return; }
@@ -914,11 +978,11 @@ function showMenu() {
     <button class="btn" data-act="play">DEPLOY!</button>
     <div class="keys">
       <span><b>W A S D</b> — move</span><span><b>Mouse</b> — look around</span>
-      <span><b>Click</b> — shoot (hold for auto)</span><span><b>Shift</b> (or right-click) — zoom in &amp; aim</span><span><b>Space</b> — jump · <b>C</b> — sprint</span>
-      <span><kbd>X</kbd> — reload (only in your base)</span><span><kbd>Enter</kbd> — call team back to base / attack</span>
+      <span><b>Click</b> — fire your sniper</span><span><b>Shift</b> (or right-click) — zoom in &amp; aim</span><span><b>Space</b> — jump · <b>C</b> — sprint</span>
+      <span><kbd>X</kbd> — reload (any time)</span><span><kbd>Enter</kbd> — call team back to base / attack</span>
       <span><kbd>Q</kbd> — spin round to look behind</span><span><b>← →</b> arrow keys — turn</span><span><kbd>Esc</kbd> — pause</span><span><kbd>M</kbd> — mute</span>
     </div>
-    <p class="note">🏠 Your base has <b>stairs up to a roof platform</b> — great for shooting from. Red robots can't get inside your base!</p>
+    <p class="note">🎯 You've got a <b>sniper rifle</b> — zoom in with Shift for perfect shots. 🏠 Stairs on the right-hand side of your base lead up to the roof. Red robots can't get inside your base!</p>
     ${touch ? '<p class="note err">This game needs a keyboard and mouse.</p>' : ''}
     ${best}`);
 }
