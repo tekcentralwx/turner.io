@@ -131,8 +131,33 @@ footer{border-top:1px solid #1d2550;padding:24px 0 40px;color:var(--muted);font-
       <div class="info">
         <h3>Bomber</h3>
         <p>Find the bomb in the maze, dodge the robots and race it to the SWAT truck before time runs out.</p>
-        <div class="tags"><span class="tag new">NEW</span><span class="tag">Maze</span><span class="tag">Puzzle</span></div>
+        <div class="tags"><span class="tag">Maze</span><span class="tag">Puzzle</span></div>
         <div class="best" id="best-bomber"></div>
+        <span class="play">▶ Play</span>
+      </div>
+    </a>
+
+    <a class="game" href="games/battle-time.html">
+      <svg class="thumb" viewBox="0 0 300 200" aria-hidden="true">
+        <defs><linearGradient id="btf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3142"/><stop offset=".45" stop-color="#4a5368"/><stop offset=".46" stop-color="#9aa3b5"/><stop offset="1" stop-color="#c3c9d6"/></linearGradient></defs>
+        <rect width="300" height="200" fill="url(#btf)"/>
+        <g stroke="#8a93a8" stroke-width="1" opacity=".6"><path d="M150 92 L0 200 M150 92 L300 200 M150 92 L90 200 M150 92 L210 200"/></g>
+        <path d="M60 30 l-14 60 h28z M240 30 l-14 60 h28z M150 22 l-10 50 h20z" fill="#fff3cf" opacity=".12"/>
+        <rect x="112" y="74" width="76" height="22" fill="#c44a52"/><rect x="112" y="72" width="76" height="4" fill="#7e262e"/><rect x="138" y="82" width="24" height="14" fill="#ff5a6a" opacity=".5"/>
+        <rect x="20" y="92" width="80" height="26" fill="#c8553d"/><g stroke="#8f3424" stroke-width="2"><path d="M28 92v26M36 92v26M44 92v26M52 92v26M60 92v26M68 92v26M76 92v26M84 92v26M92 92v26"/></g>
+        <rect x="200" y="96" width="70" height="20" fill="#2a8f8a"/><g stroke="#1d625f" stroke-width="2"><path d="M208 96v20M216 96v20M224 96v20M232 96v20M240 96v20M248 96v20M256 96v20M264 96v20"/></g>
+        <g transform="translate(176 104)"><rect x="-5" y="12" width="4" height="10" fill="#7d1b22"/><rect x="1" y="12" width="4" height="10" fill="#7d1b22"/><rect x="-6" y="0" width="12" height="13" fill="#d8363f"/><rect x="-4" y="-8" width="8" height="8" fill="#d9dde6"/><rect x="-3" y="-6" width="6" height="2" fill="#ffb347"/></g>
+        <g transform="translate(122 106)"><rect x="-4" y="10" width="3" height="8" fill="#7d1b22"/><rect x="1" y="10" width="3" height="8" fill="#7d1b22"/><rect x="-5" y="0" width="10" height="11" fill="#d8363f"/><rect x="-3" y="-7" width="7" height="7" fill="#d9dde6"/></g>
+        <path d="M166 108 L210 170" stroke="#7fe8ff" stroke-width="2"/>
+        <g transform="translate(222 182) rotate(-28)"><rect x="-10" y="-60" width="20" height="90" fill="#2b2f3a"/><rect x="-10" y="-40" width="20" height="40" fill="#4da3ff"/></g>
+        <g stroke="#fff" stroke-width="2"><path d="M150 96v-8M150 104v8M142 100h-8M158 100h8"/></g>
+        <rect x="10" y="8" width="70" height="22" rx="8" fill="rgba(12,18,36,.8)"/><text x="30" y="24" font-family="Bungee,sans-serif" font-size="14" fill="#3d8bff">12</text><text x="54" y="24" font-family="Bungee,sans-serif" font-size="14" fill="#ff4d5e">9</text>
+      </svg>
+      <div class="info">
+        <h3>Battle Time</h3>
+        <p>3D team battle! Blue vs Red, 20 a side, in a giant warehouse with bases, a roof platform and shipping containers.</p>
+        <div class="tags"><span class="tag new">NEW</span><span class="tag">3D</span><span class="tag">Team battle</span></div>
+        <div class="best" id="best-bt"></div>
         <span class="play">▶ Play</span>
       </div>
     </a>
@@ -167,6 +192,11 @@ try {
   const b = JSON.parse(localStorage.getItem('turnerio.bomber.best')) || {};
   const lv = Math.max(0, ...Object.values(b).map(x => x.level || 0));
   if (lv) document.getElementById('best-bomber').textContent = '★ Your best: reached level ' + lv;
+} catch (e) {}
+try {
+  const b = JSON.parse(localStorage.getItem('turnerio.battletime.best')) || {};
+  const t = Math.max(0, ...Object.values(b).map(x => x.tags || 0));
+  if (t) document.getElementById('best-bt').textContent = '★ Your best: ' + t + ' tags in a match';
 } catch (e) {}
 </script>
 </body>
