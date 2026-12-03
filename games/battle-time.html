@@ -687,7 +687,7 @@ function botShoot(b, t) {
   b.mesh.userData.flash.visible = true; b.flashT = .05;
   if (player) sfx.botShot(Math.hypot(b.x - player.x, b.z - player.z));
   b.ammo--;
-  if (hit) damage(t, b.team === 'red' ? D.dmg : 13, b, false);
+  if (hit) damage(t, t.isPlayer ? 10 : (b.team === 'red' ? D.dmg : 13), b, false);   // you can take 10 hits
 }
 function updateBot(b, dt) {
   const D = DIFF[S.diff];
