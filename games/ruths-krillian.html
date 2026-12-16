@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruth's Krillian · turner.io</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#eef8ff;--muted:#a3c9e0;--panel:rgba(4,26,52,.74);--line:rgba(150,215,255,.22);--pink:#ff8fb1;--coral:#ff7a6b;--aqua:#5ee6d6;--yel:#ffd166}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;color:var(--ink);font-family:Nunito,system-ui,sans-serif;overflow:hidden;background:#02101f}
+#sea{position:fixed;inset:0;transition:background 1.4s}
+#fx{position:fixed;inset:0;pointer-events:none}
+header{position:relative;z-index:3;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:rgba(2,14,32,.7);backdrop-filter:blur(4px)}
+header a{color:#fff;text-decoration:none;font-weight:800}
+.back{padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.12)}
+.gname{font-family:Fredoka;font-weight:700;font-size:19px;color:var(--pink)}
+.logo{font-family:Fredoka;font-weight:700;font-size:21px}.logo span{color:#b6ff3b}
+main{position:absolute;top:52px;left:0;right:0;bottom:0;overflow:auto;z-index:2;display:flex;justify-content:center;padding:18px 14px 40px}
+.screen{width:100%;max-width:720px;display:none}
+.screen.on{display:block}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:22px;backdrop-filter:blur(6px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.hero{text-align:center}
+.hero svg{width:150px;height:auto;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+h1.t{font-family:Fredoka;font-weight:700;font-size:clamp(40px,8vw,68px);margin:4px 0;line-height:1}
+h1.t .r{color:var(--yel);font-size:.55em;display:block;letter-spacing:2px}
+h1.t .k{color:var(--pink);text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.sub{color:var(--muted);font-weight:800;font-size:16px;margin:6px 0 18px}
+.btn{font:700 20px Fredoka;border:none;border-radius:16px;padding:14px 20px;cursor:pointer;color:#2a0a18;background:var(--pink);box-shadow:0 5px 0 #c9577e;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c9577e}
+.btn.aqua{background:var(--aqua);color:#04252a;box-shadow:0 5px 0 #2fa497}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);font-size:16px;padding:10px 16px;width:auto}
+.btn:disabled{opacity:.45;cursor:default}
+.stack{display:grid;gap:12px;max-width:440px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.st{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 4px;text-align:center}
+.st b{display:block;font:700 22px Fredoka}
+.st span{font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+.ti{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 2px;text-align:center;font-size:11px;font-weight:900;color:var(--muted)}
+.ti b{display:block;font-size:24px}.ti i{display:block;font-style:normal;color:var(--ink);font-size:12px}
+/* play */
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.pill{font:700 15px Fredoka;background:rgba(255,255,255,.12);border-radius:999px;padding:5px 12px}
+.pill.d{margin-left:auto;background:rgba(0,0,0,.35)}
+.tanks{font-size:18px;letter-spacing:2px}
+.timer{height:12px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--aqua),var(--yel),var(--coral));transform-origin:left}
+.q{font:700 clamp(24px,4.6vw,36px) Fredoka;text-align:center;margin:8px 0 18px;line-height:1.2}
+form.row{display:flex;gap:10px}
+form.row input{flex:1;font:700 22px Fredoka;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.28);color:#fff;outline:none;min-width:0}
+form.row input:focus{border-color:var(--pink)}
+form.row .btn{width:auto;padding:12px 22px}
+.verdict{text-align:center;margin-top:16px;min-height:120px}
+.verdict .fish{font-size:64px;line-height:1;animation:pop .4s ease-out}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}}
+.verdict .name{font:700 26px Fredoka}
+.verdict .pts{font:700 20px Fredoka;color:var(--yel)}
+.verdict .more{color:var(--muted);font-weight:800;font-size:14px;margin-top:6px}
+.verdict .more b{color:var(--ink)}
+.gauge{display:flex;gap:4px;justify-content:center;margin:12px 0 0}
+.gauge span{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:20px}
+.gauge span.now{outline:2px solid var(--pink)}
+/* results */
+.big{font:700 clamp(46px,10vw,72px) Fredoka;color:var(--yel);line-height:1;margin:6px 0}
+.zone{font:700 20px Fredoka;color:var(--aqua)}
+.fishrow{font-size:34px;letter-spacing:4px;margin:12px 0}
+.list{display:grid;gap:6px;margin:14px 0;text-align:left}
+.li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 12px}
+.li .f{font-size:24px}.li .qq{flex:1;font-size:13px;color:var(--muted);font-weight:800}.li .qq b{display:block;color:var(--ink);font:600 17px Fredoka}
+.li .p{font:700 17px Fredoka;color:var(--yel)}
+.note{font-size:13px;color:var(--muted);font-weight:800;text-align:center;margin-top:12px}
+.flex{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+textarea#share{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div id="sea"></div>
+<canvas id="fx"></canvas>
+<header>
+  <a class="back" href="https://tekcentralwx.github.io/turner.io/">← All games</a>
+  <span class="gname">Ruth's Krillian</span>
+  <a class="logo" href="https://tekcentralwx.github.io/turner.io/">turner<span>.io</span></a>
+</header>
+<main>
+  <!-- HOME -->
+  <section class="screen on" id="sHome">
+    <div class="hero">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <g transform="translate(80 58)">
+          <path d="M-52 6 Q-70 -2 -66 -18 Q-58 -6 -46 -4" fill="#ff9cbc"/><path d="M-52 10 Q-72 16 -70 30 Q-60 20 -46 14" fill="#ff9cbc"/>
+          <ellipse cx="0" cy="0" rx="52" ry="26" fill="#ff8fb1"/>
+          <g stroke="#e0668e" stroke-width="3" fill="none"><path d="M-30 -22 Q-24 0 -30 22"/><path d="M-14 -25 Q-8 0 -14 25"/><path d="M2 -25 Q8 0 2 25"/></g>
+          <ellipse cx="0" cy="8" rx="44" ry="12" fill="#ffb8cd" opacity=".7"/>
+          <circle cx="34" cy="-8" r="11" fill="#fff"/><circle cx="37" cy="-8" r="6" fill="#1a1030"/><circle cx="39" cy="-10" r="2" fill="#fff"/>
+          <path d="M44 4 Q50 10 44 12" stroke="#c9577e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M40 -22 Q62 -60 90 -48" stroke="#ff8fb1" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 -24 Q50 -58 76 -60" stroke="#ff8fb1" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <g stroke="#ff8fb1" stroke-width="4" stroke-linecap="round"><path d="M-24 24 l-4 12"/><path d="M-10 26 l-3 12"/><path d="M4 26 l-2 12"/><path d="M18 24 l0 12"/></g>
+          <circle cx="30" cy="6" r="5" fill="#ff6f9a" opacity=".6"/>
+        </g>
+      </svg>
+      <h1 class="t"><span class="r">RUTH'S</span><span class="k">Krillian</span></h1>
+      <p class="sub">Answer weird questions. Find the <b>rarest</b> answer you can. The rarer it is, the deeper you dive!</p>
+    </div>
+    <div class="stack">
+      <button class="btn" id="bDaily">🌊 Today's Dive</button>
+      <button class="btn aqua" id="bEndless">♾️ Endless Dive</button>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div style="font:700 17px Fredoka;text-align:center">How deep will your answers take you?</div>
+      <div class="tiers">
+        <div class="ti"><b>🐟</b><i>Common</i>+10 m</div>
+        <div class="ti"><b>🐠</b><i>Nice one</i>+25 m</div>
+        <div class="ti"><b>🐡</b><i>Rare</i>+50 m</div>
+        <div class="ti"><b>🦑</b><i>Deep cut</i>+100 m</div>
+        <div class="ti"><b>🦐</b><i>1 in a Krillian</i>+250 m</div>
+      </div>
+      <div class="stats" id="hStats"></div>
+      <p class="note">Every day there's a brand-new dive of 7 questions. 50 seconds each. One answer per question — make it a weird one!</p>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="sPlay">
+    <div class="card">
+      <div class="top"><span class="pill" id="pNum">Question 1 / 7</span><span class="tanks" id="pTanks"></span><span class="pill d" id="pDepth">🦐 0 m</span></div>
+      <div class="timer"><i id="pTimer"></i></div>
+      <div class="q" id="pQ">…</div>
+      <form class="row" id="pForm" autocomplete="off">
+        <input id="pIn" maxlength="40" placeholder="Type a rare answer…" autocapitalize="off" spellcheck="false">
+        <button class="btn" id="pGo" type="submit">Dive!</button>
+      </form>
+      <div class="verdict" id="pVerdict"></div>
+      <div class="gauge" id="pGauge"></div>
+      <div class="flex"><button class="btn aqua" id="pNext" style="width:auto;display:none">Next ▶</button></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="sRes">
+    <div class="card" style="text-align:center">
+      <div style="font:700 22px Fredoka" id="rTitle">Today's Dive</div>
+      <div class="big" id="rDepth">0 m</div>
+      <div class="zone" id="rZone">Sunlight Zone</div>
+      <div class="fishrow" id="rFish"></div>
+      <div class="list" id="rList"></div>
+      <div class="stats" id="rStats"></div>
+      <div class="flex"><button class="btn" style="width:auto" id="rShare">📋 Copy my result</button><button class="btn aqua" style="width:auto" id="rEndless">♾️ Endless Dive</button><button class="btn ghost" id="rHome">🏠 Home</button></div>
+      <p class="note" id="rNext"></p>
+    </div>
+  </section>
+</main>
+<textarea id="share"></textarea>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ===================== QUESTIONS =====================
+// c = common, u = nice one, r = rare, d = deep cut, l = one in a Krillian.  "a/b" means either counts.
+const QUESTIONS = [
+{ q: 'Name a country that ends in "-ia"', c: 'india,australia,russia,colombia,indonesia', u: 'nigeria,malaysia,saudi arabia,bolivia,croatia,romania,austria,georgia,ethiopia,tanzania,bulgaria,serbia,slovakia,kenya', r: 'slovenia,latvia,lithuania,albania,armenia,cambodia,mongolia,somalia,zambia,namibia,tunisia,algeria,liberia,gambia/the gambia,mauritania,syria,estonia', d: 'micronesia,saint lucia/st lucia,czechia,macedonia', l: 'north macedonia' },
+{ q: 'Name something that has teeth but isn\'t an animal', c: 'comb,saw,zip/zipper', u: 'gear/cog,rake,key,fork,saw blade,chainsaw', r: 'stapler,shark tooth necklace,dentures/false teeth,grater,file,zip tie', d: 'bread knife,hair clip,leaf,crocodile clip,bulldozer,excavator/digger', l: 'venus flytrap' },
+{ q: 'Name a word that\'s spelled the same backwards', c: 'mum/mom,dad,wow,level', u: 'racecar,kayak,noon,eye,pop,radar,nan,bob,anna,hannah,pup,peep', r: 'civic,refer,madam,rotor,stats,tenet,solos,did,gig,tot,toot,sees,deed,poop', d: 'redder,repaper,deified,rotator,reviver,minim', l: 'tattarrattat' },
+{ q: 'Name something that has a face but isn\'t a person or animal', c: 'clock,watch,emoji', u: 'coin,dice/die,mountain,cliff,moon,snowman,doll,teddy/teddy bear,phone,robot', r: 'playing card/card,cube,building,smiley,clock tower,rock face,statue,mask', d: 'diamond,gem,mount rushmore,sundial,font,polyhedron', l: 'typeface' },
+{ q: 'Name a bird that can\'t fly', c: 'penguin,ostrich,emu', u: 'kiwi,chicken,dodo', r: 'cassowary,rhea,turkey', d: 'kakapo,takahe,flightless cormorant,weka', l: 'steamer duck' },
+{ q: 'Name something that comes in pairs', c: 'shoes,socks,eyes,ears', u: 'gloves,earrings,twins,hands,feet,legs,arms,chopsticks,glasses,trousers/pants,boots,dice', r: 'lungs,kidneys,skis,headphones,scissors,speakers,wings,cymbals,maracas,drumsticks,salt and pepper,curtains', d: 'dominoes,castanets,oars,flip flops,mittens,crutches,tongs,nostrils,binoculars', l: 'pliers' },
+{ q: 'Name an animal that\'s black and white', c: 'zebra,panda,penguin', u: 'cow,skunk,orca/killer whale,dalmatian,badger,magpie', r: 'puffin,lemur,border collie,husky,ring tailed lemur,tapir,dairy cow', d: 'colobus monkey,malayan tapir,binturong,anemone fish,moorish idol,honey badger', l: 'zebra shark' },
+{ q: 'Name something that floats', c: 'boat,duck,leaf,ice', u: 'wood,cork,balloon,raft,ship,rubber duck,cloud,feather,ball,lifejacket', r: 'iceberg,bubble,apple,coconut,sponge,canoe,kayak,surfboard,pool noodle,banana', d: 'pumice,lily pad,blimp,hot air balloon,orange,egg (bad),buoy', l: 'pumice stone' },
+{ q: 'Name a planet or dwarf planet', c: 'earth,mars,jupiter', u: 'saturn,venus,mercury,neptune,uranus', r: 'pluto', d: 'ceres,eris', l: 'makemake,haumea' },
+{ q: 'Name something that\'s sticky', c: 'glue,honey,tape', u: 'jam,syrup,gum/chewing gum,slime,toffee,caramel,sellotape,blu tack/blu-tack,stickers,candy floss', r: 'sap,maple syrup,sticky notes,post it,peanut butter,treacle,velcro,spider web,lollipop,marshmallow', d: 'tar,resin,flypaper,gecko feet,superglue,molasses,limpet', l: 'sundew' },
+{ q: 'Name a vegetable that grows underground', c: 'carrot,potato', u: 'onion,garlic,turnip,radish,beetroot,parsnip,sweet potato', r: 'ginger,swede,leek,celeriac,yam,shallot', d: 'jerusalem artichoke,horseradish,cassava,taro,jicama,salsify', l: 'kohlrabi' },
+{ q: 'Name something with wheels that ISN\'T a car', c: 'bike/bicycle,bus,train,skateboard', u: 'scooter,lorry/truck,motorbike/motorcycle,trolley,pram/buggy,wheelchair,roller skates,tractor,skates', r: 'wheelbarrow,office chair,suitcase,tram,shopping trolley,aeroplane/plane,unicycle,tricycle,go kart', d: 'hamster wheel,cannon,pizza cutter,ferris wheel,mars rover,rollercoaster,toy car', l: 'potter\'s wheel' },
+{ q: 'Name a musical instrument you blow into', c: 'recorder,trumpet,flute', u: 'saxophone,clarinet,trombone,tuba,harmonica,bagpipes,whistle,kazoo', r: 'oboe,bassoon,french horn,cornet,panpipes,piccolo,didgeridoo,ocarina,bugle', d: 'euphonium,sousaphone,melodica,shakuhachi,conch,alphorn', l: 'serpent' },
+{ q: 'Name a body part with exactly 3 letters', c: 'arm,leg,eye,ear', u: 'toe,lip,hip,jaw,gum,rib', r: 'lid,gut', d: 'abs', l: 'pec' },
+{ q: 'Name an animal that lays eggs', c: 'chicken,duck,snake,bird', u: 'turtle,tortoise,crocodile,frog,fish,lizard,ostrich,penguin,spider,dinosaur', r: 'alligator,butterfly,ant,bee,octopus,shark,goose,swan,salmon,snail', d: 'platypus,komodo dragon,sea turtle,newt,cuttlefish,emu,salamander', l: 'echidna' },
+{ q: 'Name something you\'d find in a pencil case', c: 'pencil,pen,rubber/eraser,ruler', u: 'sharpener,glue stick,highlighter,felt tip,crayon,scissors,colouring pencil', r: 'compass,protractor,calculator,tippex,paper clip,gel pen,fountain pen', d: 'set square,stencil,mechanical pencil,lead,ink cartridge', l: 'pencil shavings' },
+{ q: 'Name a dinosaur', c: 't rex/tyrannosaurus/tyrannosaurus rex,triceratops,velociraptor', u: 'stegosaurus,brachiosaurus,diplodocus,pterodactyl,spinosaurus,ankylosaurus', r: 'iguanodon,allosaurus,parasaurolophus,pachycephalosaurus,brontosaurus,dilophosaurus,carnotaurus', d: 'compsognathus,giganotosaurus,therizinosaurus,gallimimus,baryonyx,microraptor,argentinosaurus,deinonychus', l: 'irritator' },
+{ q: 'Name a breakfast food', c: 'cereal,toast,eggs,pancakes', u: 'bacon,porridge,waffles,sausages,croissant,yoghurt,beans,fruit', r: 'muffin,bagel,hash browns,french toast,crumpet,omelette,granola,smoothie', d: 'kippers,black pudding,muesli,kedgeree,congee,shakshuka', l: 'devilled kidneys' },
+{ q: 'Name something that\'s orange but isn\'t a fruit', c: 'carrot,pumpkin,traffic cone', u: 'goldfish,tiger,fox,fire,basketball,sunset,lava,cheese,crisps', r: 'clownfish,orangutan,lobster (cooked),flamingo leg,autumn leaves,sweet potato,traffic light,life jacket,cheddar', d: 'monarch butterfly,koi,salmon,amber,rust,saffron,jupiter', l: 'mars' },
+{ q: 'Name something that has a shell', c: 'snail,turtle,tortoise,egg', u: 'crab,nut,oyster,lobster,clam,mussel,peanut,coconut,shrimp/prawn', r: 'armadillo,scallop,sea urchin,beetle,taco,barnacle,cockle,whelk,hermit crab', d: 'nautilus,pistachio,limpet,abalone,conch,ammonite', l: 'bullet' },
+{ q: 'Name something that is slimy', c: 'slug,slime,snail,frog', u: 'worm,jelly,seaweed,fish,snot,octopus,jellyfish,toad', r: 'eel,okra,frogspawn,mud,squid,mucus,oyster,hagfish', d: 'axolotl,salamander,newt,slime mould,sea cucumber,lugworm', l: 'hagfish slime' },
+{ q: 'Name a sport played with a ball', c: 'football/soccer,basketball,tennis,rugby', u: 'cricket,golf,baseball,volleyball,netball,hockey,badminton', r: 'table tennis/ping pong,dodgeball,handball,bowling,water polo,squash,snooker,pool,lacrosse', d: 'hurling,gaelic football,polo,croquet,korfball,sepak takraw,petanque,bocce,rounders', l: 'jai alai' },
+{ q: 'Name a capital city in Europe', c: 'london,paris,dublin,berlin', u: 'madrid,rome,amsterdam,lisbon,vienna,brussels,athens', r: 'oslo,stockholm,copenhagen,helsinki,prague,warsaw,budapest,bern,edinburgh,cardiff', d: 'tallinn,riga,vilnius,ljubljana,bratislava,sofia,bucharest,valletta,zagreb,belgrade,kyiv/kiev,minsk,reykjavik', l: 'vaduz,andorra la vella,san marino,monaco,chisinau,podgorica,skopje,tirana,sarajevo' },
+{ q: 'Name something that has keys', c: 'piano,keyboard,computer', u: 'laptop,typewriter,door,car,phone,lock,keyboard piano', r: 'organ,accordion,map,calculator,padlock,remote control,xylophone', d: 'piano accordion,cash register,harpsichord,clarinet,saxophone,flute,music', l: 'celesta' },
+{ q: 'Name an animal with stripes', c: 'zebra,tiger,bee', u: 'skunk,raccoon,lemur,cat,chipmunk,wasp,snake', r: 'okapi,badger,clownfish,striped bass,hyena,numbat,bongo', d: 'thylacine/tasmanian tiger,tapir baby,zebra fish,coral snake,mongoose,quagga', l: 'zebra duiker' },
+{ q: 'Name something you can see in the night sky', c: 'moon,stars', u: 'planet,plane/aeroplane,clouds,shooting star,satellite', r: 'comet,meteor,venus,mars,jupiter,constellation,milky way,bats,owl,fireworks,space station', d: 'northern lights/aurora,orion,big dipper,plough,andromeda,nebula,saturn', l: 'noctilucent clouds' },
+{ q: 'Name something that is cold', c: 'ice,snow,ice cream,fridge', u: 'freezer,ice cube,winter,penguin,antarctica,north pole,ice lolly,frost,glacier', r: 'iceberg,hail,snowman,igloo,arctic,polar bear,freezer pop,ice rink,sleet', d: 'liquid nitrogen,dry ice,permafrost,space,pluto,absolute zero', l: 'boomerang nebula' },
+{ q: 'Name a fruit that is red', c: 'apple,strawberry,cherry', u: 'raspberry,tomato,watermelon,cranberry,pomegranate,red grape', r: 'redcurrant,plum,dragon fruit,lychee,blood orange,red pepper', d: 'goji berry,rambutan,rosehip,red banana,lingonberry', l: 'red mulberry' },
+{ q: 'Name a type of weather', c: 'rain,sun/sunny,snow,wind', u: 'cloudy,storm,hail,fog,thunder,lightning,rainbow,drizzle', r: 'sleet,mist,tornado,hurricane,frost,blizzard,heatwave,drought', d: 'monsoon,typhoon,cyclone,smog,haboob,sandstorm,dust devil,waterspout', l: 'graupel' },
+{ q: 'Name something that is hollow', c: 'tube,pipe,straw,ball', u: 'drum,tree,egg,bottle,cup,box,tunnel,bone,balloon,chocolate egg', r: 'bamboo,log,cave,bell,flute,guitar,pumpkin,tyre,hose', d: 'bird bones,stalk,quill,reed,hollow tooth,eggshell,didgeridoo', l: 'easter island statue' },
+{ q: 'Name a job where people wear a uniform', c: 'police/police officer,doctor,nurse,firefighter/fireman', u: 'soldier,pilot,chef,postman/postwoman,teacher,paramedic,security guard', r: 'astronaut,referee,lifeguard,waiter,cleaner,footballer,sailor,dentist,shop assistant,vet', d: 'jockey,judge,zookeeper,beekeeper,surgeon,traffic warden,lollipop lady', l: 'beefeater' },
+{ q: 'Name a shape', c: 'circle,square,triangle,rectangle', u: 'star,heart,oval,pentagon,hexagon,diamond,cube', r: 'octagon,rhombus,trapezium,cylinder,sphere,cone,pyramid,crescent', d: 'parallelogram,kite,heptagon,decagon,nonagon,prism,dodecagon', l: 'rhombicosidodecahedron' },
+{ q: 'Name an animal that starts with the letter P', c: 'pig,panda,penguin,parrot', u: 'puppy,polar bear,puma,python,peacock,pigeon,porcupine,pony', r: 'panther,pelican,platypus,puffin,possum,poodle,piranha,pufferfish,prawn,pheasant', d: 'pangolin,praying mantis,porpoise,piglet,peregrine falcon,pika,python', l: 'pademelon' },
+{ q: 'Name something that is round', c: 'ball,circle,sun,moon,wheel', u: 'pizza,plate,coin,orange,clock,earth,planet,bubble,cookie,donut', r: 'button,frisbee,cd,pancake,tyre,bagel,marble,globe,pearl,eye', d: 'manhole cover,lily pad,porthole,ferris wheel,tambourine,cymbal', l: 'stonehenge' },
+{ q: 'Name a fruit that is yellow', c: 'banana,lemon', u: 'pineapple,mango,yellow apple,pear,grapefruit,melon', r: 'star fruit/carambola,passion fruit,quince,papaya,golden kiwi,lychee,peach', d: 'durian,jackfruit,ugli fruit,yuzu,cape gooseberry/physalis,mirabelle,canary melon', l: 'buddha\'s hand' },
+{ q: 'Name something people collect', c: 'stamps,coins,cards/pokemon cards,stickers', u: 'shells,rocks,toys,books,comics,lego,teddies,football cards', r: 'keyrings,postcards,fridge magnets,autographs,snow globes,marbles,badges,vinyl/records,crystals,erasers', d: 'thimbles,bottle caps,beer mats,sea glass,fossils,matchboxes,teaspoons,meteorites', l: 'belly button fluff' },
+{ q: 'Name an island', c: 'ireland,iceland,great britain/britain,australia', u: 'hawaii,jamaica,madagascar,greenland,sicily,japan,cuba,new zealand,isle of man', r: 'tasmania,crete,cyprus,malta,bali,borneo,sri lanka,isle of wight,mallorca/majorca,tenerife,barbados', d: 'tristan da cunha,easter island,svalbard,galapagos,skye,achill,aran islands,inis mor,skellig michael,zanzibar', l: 'pitcairn,bouvet island' },
+{ q: 'Name something made of glass', c: 'window,bottle,glasses,mirror', u: 'cup,jar,vase,light bulb,marble,screen,phone screen,drinking glass', r: 'lens,telescope,snow globe,hourglass,test tube,fish tank/aquarium,christmas bauble,ornament', d: 'stained glass window,prism,chandelier,thermometer,greenhouse,magnifying glass,microscope slide', l: 'glass harmonica' },
+{ q: 'Name a word that rhymes with "cat"', c: 'hat,bat,mat,rat,sat', u: 'fat,pat,that,flat,chat,splat,vat', r: 'spat,gnat,brat,slat,scat,format,doormat', d: 'acrobat,diplomat,aristocrat,thermostat,habitat,cravat,wombat,combat,laundromat', l: 'ziggurat' },
+{ q: 'Name an animal that lives in Australia', c: 'kangaroo,koala', u: 'wombat,platypus,emu,dingo,crocodile,kookaburra,wallaby,cockatoo,possum', r: 'echidna,tasmanian devil,quokka,cassowary,bilby,numbat,sugar glider,galah,redback spider', d: 'quoll,thorny devil,lyrebird,bandicoot,frilled lizard,taipan,dugong,cassowary', l: 'pademelon' },
+{ q: 'Name something you\'d find at the beach', c: 'sand,sea,shells,sandcastle', u: 'bucket,spade,seagull,towel,umbrella,crab,rock pool,ice cream,waves,sunscreen', r: 'lifeguard,seaweed,pier,lighthouse,deckchair,starfish,driftwood,windbreak,surfboard,kite', d: 'sea glass,jellyfish,groyne,dune,mermaid\'s purse,sand dollar,pebbles,lugworm', l: 'message in a bottle' },
+{ q: 'Name a famous building or landmark', c: 'eiffel tower,big ben,statue of liberty', u: 'pyramids,great wall of china,colosseum,taj mahal,leaning tower of pisa,stonehenge', r: 'sydney opera house,burj khalifa,empire state building,golden gate bridge,christ the redeemer,tower bridge,buckingham palace,white house', d: 'machu picchu,petra,angkor wat,sagrada familia,neuschwanstein,chichen itza,cliffs of moher,newgrange,mount rushmore', l: 'atomium' },
+{ q: 'Name something with spots', c: 'leopard,ladybird/ladybug,dalmatian,cheetah', u: 'giraffe,dice,jaguar,frog,toadstool,measles,chickenpox,cow', r: 'dominoes,polka dots,salamander,whale shark,fawn,hyena,trout,banana (old)', d: 'snow leopard,appaloosa,pufferfish,leopard gecko,sun,dice,spotted dick', l: 'ocelot' },
+{ q: 'Name a sea creature that ISN\'T a fish', c: 'whale,dolphin,octopus,jellyfish,crab', u: 'starfish,seal,squid,lobster,sea turtle/turtle,shrimp/prawn', r: 'walrus,sea lion,manatee,sea otter,sea urchin,coral,krill,sea anemone,oyster,clam', d: 'nudibranch,sea cucumber,dugong,cuttlefish,barnacle,sea sponge,nautilus,orca', l: 'sea pig' },
+{ q: 'Name something that rings', c: 'phone,bell,doorbell', u: 'alarm clock,church bell,school bell,bike bell,ears', r: 'fire alarm,ice cream van,cowbell,sleigh bells,tambourine,triangle,wind chime,boxing bell', d: 'saturn,cash register,ringtone,tuning fork,hand bell,timer', l: 'tinnitus' },
+{ q: 'Name an item of clothing', c: 'shirt,trousers/pants,jumper/sweater,socks,hat,t shirt', u: 'dress,skirt,coat,jacket,shorts,hoodie,scarf,gloves,shoes,jeans', r: 'cardigan,leggings,pyjamas,dungarees,tie,belt,vest,poncho,onesie,tracksuit', d: 'kilt,sari,kimono,cravat,beret,waistcoat,balaclava,tutu,sombrero', l: 'lederhosen' },
+{ q: 'Name something that is green', c: 'grass,leaf,frog,apple,tree', u: 'broccoli,lime,cucumber,peas,emerald,lettuce,crocodile,cactus,grape', r: 'kiwi,avocado,pickle,alien,money,traffic light,shamrock,olive,moss,ireland', d: 'jade,mint,algae,statue of liberty,kale,seaweed,courgette', l: 'verdigris' },
+{ q: 'Name a famous scientist', c: 'einstein/albert einstein,newton/isaac newton', u: 'marie curie,charles darwin/darwin,stephen hawking,galileo,thomas edison', r: 'nikola tesla,alexander graham bell,louis pasteur,ada lovelace,alan turing,leonardo da vinci,archimedes', d: 'rosalind franklin,michael faraday,copernicus,gregor mendel,kepler,hypatia,ernest rutherford,robert boyle', l: 'kathleen lonsdale' },
+{ q: 'Name something that has a tail but isn\'t an animal', c: 'kite,comet', u: 'plane/aeroplane,coin,ponytail,coat', r: 'helicopter,shirt,tailcoat,pigtail,rocket', d: 'tuxedo,tail light,cocktail,fishtail plait,dovetail', l: 'dovetail joint' },
+{ q: 'Name a musical instrument with strings', c: 'guitar,violin,piano,harp', u: 'cello,ukulele,banjo,bass,double bass,viola', r: 'mandolin,sitar,harpsichord,electric guitar,lyre,fiddle', d: 'zither,balalaika,dulcimer,lute,koto,bouzouki', l: 'hurdy gurdy' },
+{ q: 'Name something you\'d find in a hospital', c: 'doctor,nurse,bed,ambulance', u: 'wheelchair,stethoscope,x ray,medicine,plaster,bandage,needle,syringe,thermometer', r: 'crutches,operating theatre,drip,defibrillator,gown,scalpel,stretcher,cast,mri', d: 'incubator,ventilator,sling,ecg,gurney,helipad,oxygen tank', l: 'pneumatic tube' },
+{ q: 'Name a pizza topping', c: 'cheese,pepperoni,ham,pineapple', u: 'mushroom,pepper,onion,sausage,chicken,olives,tomato,bacon,sweetcorn', r: 'jalapeno,anchovy,spinach,salami,tuna,chilli,meatballs,barbecue sauce', d: 'artichoke,rocket,egg,goat\'s cheese,prawns,figs,chorizo,capers', l: 'banana' },
+{ q: 'Name something that is soft', c: 'pillow,teddy/teddy bear,blanket,cotton wool', u: 'feather,bed,cushion,cloud,marshmallow,kitten,fur,sponge,bread', r: 'slippers,butter,moss,wool,velvet,fleece,candy floss,dough,jelly', d: 'chinchilla,silk,cashmere,down,alpaca,angora,tofu', l: 'aerogel' },
+{ q: 'Name a country in Africa', c: 'egypt,south africa,kenya,nigeria', u: 'morocco,ghana,ethiopia,uganda,tanzania,zimbabwe,madagascar,algeria', r: 'sudan,somalia,senegal,cameroon,namibia,botswana,zambia,rwanda,libya,tunisia,mali', d: 'eritrea,djibouti,burkina faso,malawi,mauritania,niger,chad,gabon,togo,benin,lesotho,eswatini', l: 'sao tome and principe,comoros,cape verde,seychelles,equatorial guinea' }
+];
+
+const TIERS = {
+  c: { m: 10, fish: '🐟', name: 'Common catch', col: '#a3c9e0' },
+  u: { m: 25, fish: '🐠', name: 'Nice one!', col: '#5ee6d6' },
+  r: { m: 50, fish: '🐡', name: 'Rare find!', col: '#ffd166' },
+  d: { m: 100, fish: '🦑', name: 'Deep cut!', col: '#ff9f6b' },
+  l: { m: 250, fish: '🦐', name: 'ONE IN A KRILLIAN!', col: '#ff8fb1' },
+  x: { m: 0, fish: '🫧', name: 'Not on our list', col: '#a3c9e0' },
+  n: { m: 0, fish: '⏰', name: 'Out of time', col: '#a3c9e0' }
+};
+const TORDER = { c: 1, u: 2, r: 3, d: 4, l: 5 };
+const DAILY_Q = 7, Q_TIME = 50, TANKS = 3;
+
+function norm(s) {
+  s = String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^(a pair of|pair of|a|an|the|some|my) /, '');
+  return s.split(' ').map(w => w.length > 3 ? w.replace(/ies$/, 'y').replace(/(ss|x|ch|sh)es$/, '$1').replace(/([^s])s$/, '$1') : w).join('');
+}
+function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = []; for (let i = 0; i <= a.length; i++) d[i] = [i]; for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+const BANK = QUESTIONS.map(Q => {
+  const list = [];
+  for (const t of ['c', 'u', 'r', 'd', 'l']) for (const entry of (Q[t] || '').split(',')) { const names = entry.split('/').map(x => x.trim()).filter(Boolean); if (names.length) list.push({ tier: t, label: names[0], keys: names.map(norm) }); }
+  return { q: Q.q, list };
+});
+function judge(qi, text) {
+  const k = norm(text); if (!k) return { tier: 'n', label: '' };
+  let best = null;
+  for (const e of BANK[qi].list) if (e.keys.includes(k) && (!best || TORDER[e.tier] > TORDER[best.tier])) best = e;
+  if (!best && k.length >= 5) for (const e of BANK[qi].list) for (const key of e.keys) { const allow = key.length >= 9 ? 2 : 1; if (key.length >= 4 && lev(k, key) <= allow && (!best || TORDER[e.tier] > TORDER[best.tier])) best = e; }
+  return best ? { tier: best.tier, label: best.label } : { tier: 'x', label: '' };
+}
+const cap = s => s.replace(/\b\w/g, m => m.toUpperCase());
+function rarer(qi, tier, n = 3) {
+  const want = BANK[qi].list.filter(e => (TORDER[e.tier] || 0) > (TORDER[tier] || 0) && e.tier !== 'l');
+  for (let i = want.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [want[i], want[j]] = [want[j], want[i]]; }
+  return want.slice(0, n).map(e => cap(e.label));
+}
+function krillAnswer(qi) { const e = BANK[qi].list.find(e => e.tier === 'l'); return e ? cap(e.label) : null; }
+
+// ===================== Daily puzzle =====================
+const EPOCH = Date.UTC(2026, 11, 1);   // dive #1 = 1 December 2026
+function todayKey() { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+function diveNumber() { return Math.floor((todayKey() - EPOCH) / 864e5) + 1; }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function dailyQuestions(n) {
+  // go through the whole bank in a fixed shuffled order, a new set every day, then reshuffle for the next lap
+  const N = BANK.length, per = DAILY_Q, start = (n - 1) * per, out = [];
+  for (let k = 0; k < per; k++) {
+    const idx = start + k, lap = Math.floor(idx / N), pos = idx % N;
+    const R = rng(777 + lap * 31), order = BANK.map((_, i) => i);
+    for (let i = N - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    out.push(order[pos]);
+  }
+  return out;
+}
+
+// ===================== Save data =====================
+const KEY = 'turnerio.ruthskrillian';
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+let DATA = load();
+DATA.days = DATA.days || {}; DATA.best = DATA.best || 0; DATA.endlessBest = DATA.endlessBest || 0;
+function streak() {
+  let s = 0, day = diveNumber();
+  if (!(DATA.days[day] && DATA.days[day].done)) day--;
+  while (DATA.days[day] && DATA.days[day].done) { s++; day--; }
+  return s;
+}
+function statsHTML() {
+  const played = Object.values(DATA.days).filter(d => d.done).length;
+  return `<div class="st"><b>${played}</b><span>Dives</span></div><div class="st"><b>🔥 ${streak()}</b><span>Streak</span></div><div class="st"><b>${DATA.best} m</b><span>Best daily</span></div><div class="st"><b>${DATA.endlessBest} m</b><span>Best endless</span></div>`;
+}
+function zone(m) { return m >= 1200 ? '🌋 The Trench' : m >= 700 ? '🕳️ The Abyss' : m >= 350 ? '🌑 Midnight Zone' : m >= 150 ? '🌘 Twilight Zone' : '☀️ Sunlight Zone'; }
+
+// ===================== Ocean & sound =====================
+function setDepth(m) {
+  const k = Math.min(1, m / 1300);
+  $('#sea').style.background = `linear-gradient(hsl(${196 - k * 26},${78 - k * 30}%,${50 - k * 42}%),hsl(${208 - k * 12},${80 - k * 30}%,${33 - k * 28}%) 50%,hsl(222,${78 - k * 30}%,${18 - k * 15}%))`;
+}
+const fx = $('#fx'), g = fx.getContext('2d'); let bub = [], parts = [];
+function sz() { fx.width = innerWidth; fx.height = innerHeight; } sz(); addEventListener('resize', sz);
+for (let i = 0; i < 40; i++) bub.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 2 + Math.random() * 7, s: .3 + Math.random() * .8 });
+function burst(col, n = 40) { for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2, y: innerHeight * .55, vx: (Math.random() - .5) * 10, vy: -Math.random() * 9 - 2, life: 80, col, r: 3 + Math.random() * 4 }); }
+(function loop() {
+  g.clearRect(0, 0, fx.width, fx.height);
+  for (const b of bub) { b.y -= b.s; b.x += Math.sin(b.y / 40) * .3; if (b.y < -10) { b.y = fx.height + 10; b.x = Math.random() * fx.width; } g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.5; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.stroke(); }
+  for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .25; p.life--; g.globalAlpha = Math.max(0, p.life / 80); g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+  g.globalAlpha = 1; parts = parts.filter(p => p.life > 0);
+  requestAnimationFrame(loop);
+})();
+let AC = null;
+function au() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); }
+function beep(f1, f2, dur, type = 'sine', vol = .06, delay = 0) { if (!AC) return; try { const t = AC.currentTime + delay, o = AC.createOscillator(), gn = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(gn); gn.connect(AC.destination); o.start(t); o.stop(t + dur + .02); } catch (e) {} }
+function tierSound(t) { const n = TORDER[t] || 0; if (!n) { beep(320, 160, .3, 'sine', .06); return; } for (let i = 0; i < n + (t === 'l' ? 3 : 0); i++) beep(440 + i * 150, 440 + i * 150, .11, 'triangle', .05, i * .08); }
+
+// ===================== Game =====================
+let R = null;   // current run: { mode, qs, i, total, answers:[], tanks, ends }
+let raf = 0;
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function home() { cancelAnimationFrame(raf); R = null; setDepth(0); $('#hStats').innerHTML = statsHTML(); const d = DATA.days[diveNumber()]; $('#bDaily').innerHTML = d && d.done ? `✅ Today's Dive #${diveNumber()} — see results` : d && d.answers && d.answers.length ? `🌊 Carry on Today's Dive #${diveNumber()}` : `🌊 Today's Dive #${diveNumber()}`; show('sHome'); }
+
+function startDaily() {
+  au();
+  const n = diveNumber(), day = DATA.days[n] || (DATA.days[n] = { answers: [], done: false });
+  if (day.done) { showResults('daily'); return; }
+  R = { mode: 'daily', n, qs: dailyQuestions(n), i: day.answers.length, total: day.answers.reduce((s, a) => s + a.m, 0), answers: day.answers };
+  setDepth(R.total); ask();
+}
+function startEndless() {
+  au();
+  const order = BANK.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  R = { mode: 'endless', qs: order, i: 0, total: 0, answers: [], tanks: TANKS };
+  setDepth(0); ask();
+}
+function ask() {
+  const qi = R.qs[R.i % R.qs.length];
+  $('#pNum').textContent = R.mode === 'daily' ? `Dive #${R.n} · Question ${R.i + 1} / ${DAILY_Q}` : `Endless · Question ${R.i + 1}`;
+  $('#pTanks').textContent = R.mode === 'endless' ? '🫧'.repeat(R.tanks) + '·'.repeat(TANKS - R.tanks) : '';
+  $('#pTanks').title = 'Air bubbles: lose one for an answer that isn\'t on the list';
+  $('#pDepth').textContent = `🦐 ${R.total} m`;
+  $('#pQ').textContent = BANK[qi].q;
+  $('#pIn').value = ''; $('#pIn').disabled = false; $('#pGo').disabled = false;
+  $('#pVerdict').innerHTML = ''; $('#pNext').style.display = 'none';
+  gauge();
+  show('sPlay'); setTimeout(() => $('#pIn').focus(), 60);
+  R.ends = performance.now() + Q_TIME * 1000; R.locked = false;
+  cancelAnimationFrame(raf);
+  let lastS = 99;
+  const tick = () => {
+    if (!R || R.locked) return;
+    const left = Math.max(0, R.ends - performance.now()) / 1000;
+    $('#pTimer').style.transform = `scaleX(${left / Q_TIME})`;
+    const s = Math.ceil(left); if (s <= 5 && s < lastS && s > 0) beep(900, 900, .04, 'square', .02); lastS = s;
+    if (left <= 0) { submit(''); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function gauge() {
+  if (R.mode !== 'daily') { $('#pGauge').innerHTML = ''; return; }
+  let h = '';
+  for (let k = 0; k < DAILY_Q; k++) h += `<span class="${k === R.i ? 'now' : ''}">${R.answers[k] ? TIERS[R.answers[k].tier].fish : ''}</span>`;
+  $('#pGauge').innerHTML = h;
+}
+function submit(text) {
+  if (!R || R.locked) return;
+  R.locked = true; cancelAnimationFrame(raf);
+  $('#pIn').disabled = true; $('#pGo').disabled = true;
+  const qi = R.qs[R.i % R.qs.length], j = text ? judge(qi, text) : { tier: 'n', label: '' }, T = TIERS[j.tier];
+  const rec = { q: qi, a: text.slice(0, 40), tier: j.tier, m: T.m };
+  R.answers.push(rec); R.total += T.m;
+  if (R.mode === 'daily') { DATA.days[R.n].answers = R.answers; save(DATA); }
+  if (R.mode === 'endless' && (j.tier === 'x' || j.tier === 'n')) R.tanks--;
+  tierSound(j.tier);
+  if (TORDER[j.tier] >= 3) burst(T.col, j.tier === 'l' ? 120 : 40);
+  const better = j.tier !== 'l' ? rarer(qi, j.tier) : [];
+  $('#pVerdict').innerHTML = `<div class="fish">${T.fish}</div><div class="name" style="color:${T.col}">${T.name}</div>` +
+    (T.m ? `<div class="pts">+${T.m} m deeper</div>` : '') +
+    (j.tier === 'x' ? `<div class="more">"${esc(text)}" wasn't on our list for this one.</div>` : '') +
+    (better.length ? `<div class="more">Even rarer: <b>${better.map(esc).join(', ')}</b></div>` : '') +
+    (j.tier === 'l' ? `<div class="more">You found the secret answer! 🎉</div>` : '');
+  $('#pDepth').textContent = `🦐 ${R.total} m`; setDepth(R.total);
+  gauge();
+  const last = R.mode === 'daily' ? R.i + 1 >= DAILY_Q : R.tanks <= 0;
+  $('#pNext').textContent = last ? 'See my dive ▶' : 'Next ▶';
+  $('#pNext').style.display = 'flex';
+  setTimeout(() => $('#pNext').focus(), 50);
+}
+function next() {
+  const last = R.mode === 'daily' ? R.i + 1 >= DAILY_Q : R.tanks <= 0;
+  if (last) {
+    if (R.mode === 'daily') { DATA.days[R.n].done = true; DATA.days[R.n].total = R.total; DATA.best = Math.max(DATA.best, R.total); }
+    else DATA.endlessBest = Math.max(DATA.endlessBest, R.total);
+    save(DATA); showResults(R.mode); return;
+  }
+  R.i++; ask();
+}
+function showResults(mode) {
+  let answers, total, title;
+  if (mode === 'daily') { const n = diveNumber(), d = DATA.days[n]; answers = d.answers; total = d.answers.reduce((s, a) => s + a.m, 0); title = `Ruth's Krillian · Dive #${n}`; }
+  else { answers = R.answers; total = R.total; title = `Endless Dive · ${answers.length} questions`; }
+  setDepth(total);
+  $('#rTitle').textContent = title;
+  $('#rDepth').textContent = `${total} m`;
+  $('#rZone').textContent = zone(total);
+  $('#rFish').textContent = answers.map(a => TIERS[a.tier].fish).join('');
+  $('#rList').innerHTML = answers.map(a => `<div class="li"><span class="f">${TIERS[a.tier].fish}</span><span class="qq">${esc(BANK[a.q].q)}<b>${a.a ? esc(a.a) : '—'}</b></span><span class="p">+${a.m} m</span></div>`).join('');
+  $('#rStats').innerHTML = statsHTML();
+  $('#rEndless').style.display = '';
+  const shareText = `${title}\n🦐 ${total} m · ${zone(total)}\n${answers.map(a => TIERS[a.tier].fish).join('')}\nhttps://tekcentralwx.github.io/turner.io/`;
+  $('#share').value = shareText;
+  $('#rShare').onclick = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(shareText); ok = true; } catch (e) { try { $('#share').select(); ok = document.execCommand('copy'); } catch (e2) {} }
+    $('#rShare').textContent = ok ? '✅ Copied! Paste it to a friend' : '📋 Copy didn\'t work here';
+    setTimeout(() => $('#rShare').textContent = '📋 Copy my result', 2500);
+  };
+  if (mode === 'daily') countdown(); else $('#rNext').textContent = 'Try again to dive even deeper!';
+  if (total >= 400) burst('#ffd166', 80);
+  show('sRes');
+}
+let cdT = 0;
+function countdown() {
+  clearInterval(cdT);
+  const upd = () => { const now = new Date(), mid = new Date(now); mid.setHours(24, 0, 0, 0); const s = Math.max(0, Math.floor((mid - now) / 1000)); $('#rNext').textContent = `Next dive in ${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m ${s % 60}s`; if (!s) { clearInterval(cdT); } };
+  upd(); cdT = setInterval(upd, 1000);
+}
+
+$('#bDaily').onclick = startDaily;
+$('#bEndless').onclick = startEndless;
+$('#rEndless').onclick = startEndless;
+$('#rHome').onclick = () => { clearInterval(cdT); home(); };
+$('#pForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#pIn').value.trim(); if (v) submit(v); });
+$('#pNext').onclick = next;
+home();
+window.__rk = { BANK, judge, dailyQuestions, diveNumber, get R() { return R; } };
+})();
+</script>
+</body>
+</html>
