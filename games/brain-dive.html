@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Dive · turner.io</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#eaf6ff;--muted:#9cc3dd;--panel:rgba(6,30,58,.72);--line:rgba(140,210,255,.25);--aqua:#4ee0d2;--yel:#ffd166;--pink:#ff7aa2;--deep:#03122a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;color:var(--ink);font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+body{background:var(--deep)}
+#sea{position:fixed;inset:0;transition:background 1.2s;background:linear-gradient(#1aa5d8,#0b5c9a 45%,#063061)}
+#bubbles{position:fixed;inset:0;pointer-events:none}
+header{position:relative;z-index:2;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:rgba(3,18,42,.75);backdrop-filter:blur(4px)}
+header a{color:#fff;text-decoration:none;font-weight:800}
+.back{padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.12)}
+.gname{font-family:Fredoka;font-weight:700;font-size:19px;color:var(--aqua)}
+.logo{font-family:Fredoka;font-weight:700;font-size:21px}.logo span{color:#b6ff3b}
+main{position:absolute;top:52px;left:0;right:0;bottom:0;overflow:auto;z-index:1;display:flex;justify-content:center;padding:22px 14px 40px}
+.screen{width:100%;max-width:760px;display:none}
+.screen.on{display:block}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:24px;backdrop-filter:blur(6px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+h1.title{font-family:Fredoka;font-weight:700;font-size:clamp(40px,8vw,72px);margin:10px 0 4px;text-align:center;line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+h1.title span{color:var(--yel)}
+.tag{text-align:center;color:var(--muted);font-weight:800;font-size:17px;margin:0 0 22px}
+.big{display:grid;gap:14px;max-width:460px;margin:0 auto}
+.btn{font:700 20px Fredoka;border:none;border-radius:16px;padding:14px 20px;cursor:pointer;color:#03122a;background:var(--yel);box-shadow:0 5px 0 #c99a2e;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.btn:hover{filter:brightness(1.05)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a2e}
+.btn.aqua{background:var(--aqua);box-shadow:0 5px 0 #2a9e94}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);font-size:16px;padding:10px 16px;width:auto}
+.btn:disabled{opacity:.45;cursor:default}
+.how{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:22px}
+.tier{background:rgba(255,255,255,.07);border-radius:14px;padding:8px 4px;text-align:center;font-size:12px;font-weight:900;color:var(--muted)}
+.tier b{display:block;font-size:26px}
+.tier i{display:block;font-style:normal;color:var(--ink);font-size:13px}
+label{display:block;font-weight:900;font-size:13px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:14px 0 6px}
+input.txt{width:100%;font:700 22px Fredoka;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:#fff;outline:none}
+input.txt:focus{border-color:var(--aqua)}
+input.code{letter-spacing:12px;text-align:center;font-size:34px}
+.msg{min-height:24px;font-weight:800;margin:12px 0 0;text-align:center}
+.msg.err{color:#ff9aa8}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pl{background:rgba(255,255,255,.1);border-radius:999px;padding:7px 14px;font-weight:900;display:flex;align-items:center;gap:6px}
+.pl.me{outline:2px solid var(--aqua)}
+.pl .ok{color:#7dffa7}
+.roomcode{font:700 46px Fredoka;letter-spacing:10px;text-align:center;color:var(--yel);margin:4px 0}
+/* game */
+.gtop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.qn{font:700 16px Fredoka;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px}
+.depth{margin-left:auto;font:700 16px Fredoka;background:rgba(0,0,0,.3);border-radius:999px;padding:6px 14px}
+.timer{height:12px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--aqua),var(--yel));transform-origin:left}
+.q{font:700 clamp(24px,4.5vw,36px) Fredoka;text-align:center;margin:8px 0 18px;line-height:1.2}
+.row{display:flex;gap:10px}
+.row input{flex:1}
+.row .btn{width:auto;padding:12px 22px}
+.result{display:grid;gap:8px;margin:12px 0}
+.res{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 14px}
+.res .fish{font-size:30px;width:38px;text-align:center}
+.res .who{font-weight:900;min-width:90px}
+.res .ans{flex:1;font:600 19px Fredoka}
+.res .ans small{display:block;font:800 12px Nunito;color:var(--muted)}
+.res .pts{font:700 20px Fredoka;color:var(--yel)}
+.could{color:var(--muted);font-weight:800;font-size:14px;text-align:center;margin-top:10px}
+.could b{color:var(--ink)}
+.board{display:grid;gap:8px;margin:14px 0}
+.brow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px 16px;font-weight:900;font-size:18px}
+.brow .medal{font-size:26px;width:34px;text-align:center}
+.brow .d{margin-left:auto;font:700 20px Fredoka;color:var(--yel)}
+.feedback{font:700 20px Fredoka;text-align:center;margin-top:12px;min-height:28px}
+.small{font-size:13px;color:var(--muted);font-weight:800;text-align:center;margin-top:14px}
+.center{text-align:center}
+.flex{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<div id="sea"></div>
+<canvas id="bubbles"></canvas>
+<header>
+  <a class="back" href="https://tekcentralwx.github.io/turner.io/">← All games</a>
+  <span class="gname">Brain Dive</span>
+  <a class="logo" href="https://tekcentralwx.github.io/turner.io/">turner<span>.io</span></a>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="screen on" id="sHome">
+    <h1 class="title">Brain <span>Dive</span> 🤿</h1>
+    <p class="tag">Weird questions. Type any answer you like. The <b>rarer</b> your answer, the <b>deeper</b> you dive!</p>
+    <div class="big">
+      <button class="btn aqua" id="goFriends">👫 Play with friends</button>
+      <button class="btn" id="goRobot">🤖 Play against a robot</button>
+    </div>
+    <div class="card" style="margin-top:24px">
+      <div class="center" style="font:700 18px Fredoka">How points work</div>
+      <div class="how">
+        <div class="tier"><b>🐟</b><i>Common</i>10</div>
+        <div class="tier"><b>🐠</b><i>Nice one</i>25</div>
+        <div class="tier"><b>🐡</b><i>Rare</i>50</div>
+        <div class="tier"><b>🦑</b><i>Deep cut</i>100</div>
+        <div class="tier"><b>🐋</b><i>1 in a million</i>200</div>
+      </div>
+      <p class="small">7 questions · 25 seconds each · one answer per question · if two players give the same answer, they split the points!</p>
+    </div>
+  </section>
+
+  <!-- FRIENDS: name + code -->
+  <section class="screen" id="sJoin">
+    <div class="card">
+      <div class="center" style="font:700 28px Fredoka">👫 Play with friends</div>
+      <label for="inName">Your name</label>
+      <input class="txt" id="inName" maxlength="14" placeholder="e.g. Turner" autocomplete="off">
+      <label for="inCode">Pick a 6-digit code</label>
+      <input class="txt code" id="inCode" maxlength="6" inputmode="numeric" placeholder="123456" autocomplete="off">
+      <p class="small" style="text-align:left">Make up any 6 numbers. If nobody's using them, a private room is made for you — then tell your friend the code so they can type it in too!</p>
+      <div style="margin-top:16px"><button class="btn aqua" id="btnGo">🌊 Dive in</button></div>
+      <div class="msg" id="joinMsg"></div>
+      <div class="flex"><button class="btn ghost" data-back>← Back</button></div>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section class="screen" id="sLobby">
+    <div class="card center">
+      <div style="font:700 20px Fredoka;color:var(--muted)">Private room</div>
+      <div class="roomcode" id="lobbyCode">000000</div>
+      <p class="small" id="lobbyTip">Tell your friends this code!</p>
+      <div class="players" id="lobbyPlayers" style="justify-content:center"></div>
+      <div id="hostCtl" style="max-width:380px;margin:10px auto 0"><button class="btn" id="btnStart">▶ Start the game</button></div>
+      <p class="msg" id="lobbyMsg"></p>
+      <div class="flex"><button class="btn ghost" id="btnLeave">🚪 Leave room</button></div>
+    </div>
+  </section>
+
+  <!-- QUESTION -->
+  <section class="screen" id="sQ">
+    <div class="card">
+      <div class="gtop"><span class="qn" id="qNum">Question 1 / 7</span><span class="depth" id="qDepth">🤿 0 m</span></div>
+      <div class="timer"><i id="qTimer"></i></div>
+      <div class="q" id="qText">Name a …</div>
+      <form class="row" id="ansForm" autocomplete="off">
+        <input class="txt" id="inAns" maxlength="40" placeholder="Type your answer…">
+        <button class="btn aqua" id="btnAns" type="submit">Go!</button>
+      </form>
+      <div class="feedback" id="qFeedback"></div>
+      <div class="players" id="qPlayers"></div>
+    </div>
+  </section>
+
+  <!-- REVEAL -->
+  <section class="screen" id="sReveal">
+    <div class="card">
+      <div class="gtop"><span class="qn" id="rNum">Question 1 / 7</span><span class="depth" id="rDepth">🤿 0 m</span></div>
+      <div class="q" id="rText" style="font-size:24px">…</div>
+      <div class="result" id="rList"></div>
+      <div class="could" id="rCould"></div>
+      <p class="small" id="rNext">Next question coming up…</p>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section class="screen" id="sEnd">
+    <div class="card center">
+      <div style="font:700 36px Fredoka" id="eTitle">Dive complete!</div>
+      <div class="board" id="eBoard"></div>
+      <div class="flex" id="eBtns"></div>
+      <p class="small" id="eMsg"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+// Multiplayer library (PeerJS). Tries a second address if the first one fails.
+window.__peerTried = 0;
+function loadPeer(urls) {
+  if (!urls.length) return;
+  const s = document.createElement('script'); s.src = urls[0];
+  s.onerror = () => loadPeer(urls.slice(1)); document.head.appendChild(s);
+}
+if (!window.Peer) loadPeer(['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js']);
+</script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ===================== QUESTIONS =====================
+// c = common, u = nice one, r = rare, d = deep cut, l = one in a million.  "a/b" means a or b both count.
+const QUESTIONS = [
+{ q: 'Name a country that ends in "-ia"', c: 'india,australia,russia,colombia,indonesia', u: 'nigeria,malaysia,saudi arabia,bolivia,croatia,romania,austria,georgia,ethiopia,tanzania,bulgaria,serbia,slovakia,kenya', r: 'slovenia,latvia,lithuania,albania,armenia,cambodia,mongolia,somalia,zambia,namibia,tunisia,algeria,liberia,gambia/the gambia,mauritania,syria,estonia', d: 'micronesia,saint lucia/st lucia,czechia,macedonia', l: 'north macedonia' },
+{ q: 'Name something that has teeth but isn\'t an animal', c: 'comb,saw,zip/zipper', u: 'gear/cog,rake,key,fork,saw blade,chainsaw', r: 'stapler,shark tooth necklace,dentures/false teeth,grater,file,zip tie', d: 'bread knife,hair clip,leaf,crocodile clip,bulldozer,excavator/digger', l: 'venus flytrap' },
+{ q: 'Name a word that\'s spelled the same backwards', c: 'mum/mom,dad,wow,level', u: 'racecar,kayak,noon,eye,pop,radar,nan,bob,anna,hannah,pup,peep', r: 'civic,refer,madam,rotor,stats,tenet,solos,did,gig,tot,toot,sees,deed,poop', d: 'redder,repaper,deified,rotator,reviver,minim', l: 'tattarrattat' },
+{ q: 'Name something that has a face but isn\'t a person or animal', c: 'clock,watch,emoji', u: 'coin,dice/die,mountain,cliff,moon,snowman,doll,teddy/teddy bear,phone,robot', r: 'playing card/card,cube,building,smiley,clock tower,rock face,statue,mask', d: 'diamond,gem,mount rushmore,sundial,font,polyhedron', l: 'typeface' },
+{ q: 'Name a bird that can\'t fly', c: 'penguin,ostrich,emu', u: 'kiwi,chicken,dodo', r: 'cassowary,rhea,turkey', d: 'kakapo,takahe,flightless cormorant,weka', l: 'steamer duck' },
+{ q: 'Name something that comes in pairs', c: 'shoes,socks,eyes,ears', u: 'gloves,earrings,twins,hands,feet,legs,arms,chopsticks,glasses,trousers/pants,boots,dice', r: 'lungs,kidneys,skis,headphones,scissors,speakers,wings,cymbals,maracas,drumsticks,salt and pepper,curtains', d: 'dominoes,castanets,oars,flip flops,mittens,crutches,tongs,nostrils,binoculars', l: 'pliers' },
+{ q: 'Name an animal that\'s black and white', c: 'zebra,panda,penguin', u: 'cow,skunk,orca/killer whale,dalmatian,badger,magpie', r: 'puffin,lemur,border collie,husky,ring tailed lemur,tapir,dairy cow', d: 'colobus monkey,malayan tapir,binturong,anemone fish,moorish idol,honey badger', l: 'zebra shark' },
+{ q: 'Name something that floats', c: 'boat,duck,leaf,ice', u: 'wood,cork,balloon,raft,ship,rubber duck,cloud,feather,ball,lifejacket', r: 'iceberg,bubble,apple,coconut,sponge,canoe,kayak,surfboard,pool noodle,banana', d: 'pumice,lily pad,blimp,hot air balloon,orange,egg (bad),buoy', l: 'pumice stone' },
+{ q: 'Name a planet or dwarf planet', c: 'earth,mars,jupiter', u: 'saturn,venus,mercury,neptune,uranus', r: 'pluto', d: 'ceres,eris', l: 'makemake,haumea' },
+{ q: 'Name something that\'s sticky', c: 'glue,honey,tape', u: 'jam,syrup,gum/chewing gum,slime,toffee,caramel,sellotape,blu tack/blu-tack,stickers,candy floss', r: 'sap,maple syrup,sticky notes,post it,peanut butter,treacle,velcro,spider web,lollipop,marshmallow', d: 'tar,resin,flypaper,gecko feet,superglue,molasses,limpet', l: 'sundew' },
+{ q: 'Name a vegetable that grows underground', c: 'carrot,potato', u: 'onion,garlic,turnip,radish,beetroot,parsnip,sweet potato', r: 'ginger,swede,leek,celeriac,yam,shallot', d: 'jerusalem artichoke,horseradish,cassava,taro,jicama,salsify', l: 'kohlrabi' },
+{ q: 'Name something with wheels that ISN\'T a car', c: 'bike/bicycle,bus,train,skateboard', u: 'scooter,lorry/truck,motorbike/motorcycle,trolley,pram/buggy,wheelchair,roller skates,tractor,skates', r: 'wheelbarrow,office chair,suitcase,tram,shopping trolley,aeroplane/plane,unicycle,tricycle,go kart', d: 'hamster wheel,cannon,pizza cutter,ferris wheel,mars rover,rollercoaster,toy car', l: 'potter\'s wheel' },
+{ q: 'Name a musical instrument you blow into', c: 'recorder,trumpet,flute', u: 'saxophone,clarinet,trombone,tuba,harmonica,bagpipes,whistle,kazoo', r: 'oboe,bassoon,french horn,cornet,panpipes,piccolo,didgeridoo,ocarina,bugle', d: 'euphonium,sousaphone,melodica,shakuhachi,conch,alphorn', l: 'serpent' },
+{ q: 'Name a body part with exactly 3 letters', c: 'arm,leg,eye,ear', u: 'toe,lip,hip,jaw,gum,rib', r: 'lid,gut', d: 'abs', l: 'pec' },
+{ q: 'Name an animal that lays eggs', c: 'chicken,duck,snake,bird', u: 'turtle,tortoise,crocodile,frog,fish,lizard,ostrich,penguin,spider,dinosaur', r: 'alligator,butterfly,ant,bee,octopus,shark,goose,swan,salmon,snail', d: 'platypus,komodo dragon,sea turtle,newt,cuttlefish,emu,salamander', l: 'echidna' },
+{ q: 'Name something you\'d find in a pencil case', c: 'pencil,pen,rubber/eraser,ruler', u: 'sharpener,glue stick,highlighter,felt tip,crayon,scissors,colouring pencil', r: 'compass,protractor,calculator,tippex,paper clip,gel pen,fountain pen', d: 'set square,stencil,mechanical pencil,lead,ink cartridge', l: 'pencil shavings' },
+{ q: 'Name a dinosaur', c: 't rex/tyrannosaurus/tyrannosaurus rex,triceratops,velociraptor', u: 'stegosaurus,brachiosaurus,diplodocus,pterodactyl,spinosaurus,ankylosaurus', r: 'iguanodon,allosaurus,parasaurolophus,pachycephalosaurus,brontosaurus,dilophosaurus,carnotaurus', d: 'compsognathus,giganotosaurus,therizinosaurus,gallimimus,baryonyx,microraptor,argentinosaurus,deinonychus', l: 'irritator' },
+{ q: 'Name a breakfast food', c: 'cereal,toast,eggs,pancakes', u: 'bacon,porridge,waffles,sausages,croissant,yoghurt,beans,fruit', r: 'muffin,bagel,hash browns,french toast,crumpet,omelette,granola,smoothie', d: 'kippers,black pudding,muesli,kedgeree,congee,shakshuka', l: 'devilled kidneys' },
+{ q: 'Name something that\'s orange but isn\'t a fruit', c: 'carrot,pumpkin,traffic cone', u: 'goldfish,tiger,fox,fire,basketball,sunset,lava,cheese,crisps', r: 'clownfish,orangutan,lobster (cooked),flamingo leg,autumn leaves,sweet potato,traffic light,life jacket,cheddar', d: 'monarch butterfly,koi,salmon,amber,rust,saffron,jupiter', l: 'mars' },
+{ q: 'Name something that has a shell', c: 'snail,turtle,tortoise,egg', u: 'crab,nut,oyster,lobster,clam,mussel,peanut,coconut,shrimp/prawn', r: 'armadillo,scallop,sea urchin,beetle,taco,barnacle,cockle,whelk,hermit crab', d: 'nautilus,pistachio,limpet,abalone,conch,ammonite', l: 'bullet' },
+{ q: 'Name something that is slimy', c: 'slug,slime,snail,frog', u: 'worm,jelly,seaweed,fish,snot,octopus,jellyfish,toad', r: 'eel,okra,frogspawn,mud,squid,mucus,oyster,hagfish', d: 'axolotl,salamander,newt,slime mould,sea cucumber,lugworm', l: 'hagfish slime' },
+{ q: 'Name a sport played with a ball', c: 'football/soccer,basketball,tennis,rugby', u: 'cricket,golf,baseball,volleyball,netball,hockey,badminton', r: 'table tennis/ping pong,dodgeball,handball,bowling,water polo,squash,snooker,pool,lacrosse', d: 'hurling,gaelic football,polo,croquet,korfball,sepak takraw,petanque,bocce,rounders', l: 'jai alai' },
+{ q: 'Name a capital city in Europe', c: 'london,paris,dublin,berlin', u: 'madrid,rome,amsterdam,lisbon,vienna,brussels,athens', r: 'oslo,stockholm,copenhagen,helsinki,prague,warsaw,budapest,bern,edinburgh,cardiff', d: 'tallinn,riga,vilnius,ljubljana,bratislava,sofia,bucharest,valletta,zagreb,belgrade,kyiv/kiev,minsk,reykjavik', l: 'vaduz,andorra la vella,san marino,monaco,chisinau,podgorica,skopje,tirana,sarajevo' },
+{ q: 'Name something that has keys', c: 'piano,keyboard,computer', u: 'laptop,typewriter,door,car,phone,lock,keyboard piano', r: 'organ,accordion,map,calculator,padlock,remote control,xylophone', d: 'piano accordion,cash register,harpsichord,clarinet,saxophone,flute,music', l: 'celesta' },
+{ q: 'Name an animal with stripes', c: 'zebra,tiger,bee', u: 'skunk,raccoon,lemur,cat,chipmunk,wasp,snake', r: 'okapi,badger,clownfish,striped bass,hyena,numbat,bongo', d: 'thylacine/tasmanian tiger,tapir baby,zebra fish,coral snake,mongoose,quagga', l: 'zebra duiker' },
+{ q: 'Name something you can see in the night sky', c: 'moon,stars', u: 'planet,plane/aeroplane,clouds,shooting star,satellite', r: 'comet,meteor,venus,mars,jupiter,constellation,milky way,bats,owl,fireworks,space station', d: 'northern lights/aurora,orion,big dipper,plough,andromeda,nebula,saturn', l: 'noctilucent clouds' },
+{ q: 'Name something that is cold', c: 'ice,snow,ice cream,fridge', u: 'freezer,ice cube,winter,penguin,antarctica,north pole,ice lolly,frost,glacier', r: 'iceberg,hail,snowman,igloo,arctic,polar bear,freezer pop,ice rink,sleet', d: 'liquid nitrogen,dry ice,permafrost,space,pluto,absolute zero', l: 'boomerang nebula' },
+{ q: 'Name a fruit that is red', c: 'apple,strawberry,cherry', u: 'raspberry,tomato,watermelon,cranberry,pomegranate,red grape', r: 'redcurrant,plum,dragon fruit,lychee,blood orange,red pepper', d: 'goji berry,rambutan,rosehip,red banana,lingonberry', l: 'red mulberry' },
+{ q: 'Name a type of weather', c: 'rain,sun/sunny,snow,wind', u: 'cloudy,storm,hail,fog,thunder,lightning,rainbow,drizzle', r: 'sleet,mist,tornado,hurricane,frost,blizzard,heatwave,drought', d: 'monsoon,typhoon,cyclone,smog,haboob,sandstorm,dust devil,waterspout', l: 'graupel' },
+{ q: 'Name something that is hollow', c: 'tube,pipe,straw,ball', u: 'drum,tree,egg,bottle,cup,box,tunnel,bone,balloon,chocolate egg', r: 'bamboo,log,cave,bell,flute,guitar,pumpkin,tyre,hose', d: 'bird bones,stalk,quill,reed,hollow tooth,eggshell,didgeridoo', l: 'easter island statue' },
+{ q: 'Name a job where people wear a uniform', c: 'police/police officer,doctor,nurse,firefighter/fireman', u: 'soldier,pilot,chef,postman/postwoman,teacher,paramedic,security guard', r: 'astronaut,referee,lifeguard,waiter,cleaner,footballer,sailor,dentist,shop assistant,vet', d: 'jockey,judge,zookeeper,beekeeper,surgeon,traffic warden,lollipop lady', l: 'beefeater' },
+{ q: 'Name a shape', c: 'circle,square,triangle,rectangle', u: 'star,heart,oval,pentagon,hexagon,diamond,cube', r: 'octagon,rhombus,trapezium,cylinder,sphere,cone,pyramid,crescent', d: 'parallelogram,kite,heptagon,decagon,nonagon,prism,dodecagon', l: 'rhombicosidodecahedron' },
+{ q: 'Name an animal that starts with the letter P', c: 'pig,panda,penguin,parrot', u: 'puppy,polar bear,puma,python,peacock,pigeon,porcupine,pony', r: 'panther,pelican,platypus,puffin,possum,poodle,piranha,pufferfish,prawn,pheasant', d: 'pangolin,praying mantis,porpoise,piglet,peregrine falcon,pika,python', l: 'pademelon' },
+{ q: 'Name something that is round', c: 'ball,circle,sun,moon,wheel', u: 'pizza,plate,coin,orange,clock,earth,planet,bubble,cookie,donut', r: 'button,frisbee,cd,pancake,tyre,bagel,marble,globe,pearl,eye', d: 'manhole cover,lily pad,porthole,ferris wheel,tambourine,cymbal', l: 'stonehenge' }
+];
+const TIERS = {
+  c: { pts: 10, fish: '🐟', name: 'Common catch' },
+  u: { pts: 25, fish: '🐠', name: 'Nice one!' },
+  r: { pts: 50, fish: '🐡', name: 'Rare find!' },
+  d: { pts: 100, fish: '🦑', name: 'Deep cut!' },
+  l: { pts: 200, fish: '🐋', name: 'One in a million!' },
+  x: { pts: 0, fish: '🫧', name: 'Not on our list' },
+  n: { pts: 0, fish: '💤', name: 'No answer' }
+};
+const NUM_Q = 7, Q_TIME = 25;
+
+// --- answer matching ---
+function norm(s) {
+  s = String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^(a pair of|pair of|a|an|the|some|my) /, '');
+  return s.split(' ').map(w => w.length > 3 ? w.replace(/ies$/, 'y').replace(/(ss|x|ch|sh)es$/, '$1').replace(/([^s])s$/, '$1') : w).join('');
+}
+function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; } for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+const BANK = QUESTIONS.map(Q => {
+  const list = [];
+  for (const t of ['c', 'u', 'r', 'd', 'l']) for (const entry of (Q[t] || '').split(',')) { const names = entry.split('/').map(x => x.trim()).filter(Boolean); if (names.length) list.push({ tier: t, label: names[0], keys: names.map(norm) }); }
+  return { q: Q.q, list };
+});
+const TORDER = { c: 1, u: 2, r: 3, d: 4, l: 5 };
+function judge(qi, text) {
+  const k = norm(text); if (!k) return { tier: 'n', label: '' };
+  let best = null;
+  for (const e of BANK[qi].list) if (e.keys.includes(k)) { if (!best || TORDER[e.tier] > TORDER[best.tier]) best = e; }
+  if (!best && k.length >= 5) {
+    for (const e of BANK[qi].list) for (const key of e.keys) { const allow = key.length >= 9 ? 2 : 1; if (key.length >= 4 && lev(k, key) <= allow) { if (!best || TORDER[e.tier] > TORDER[best.tier]) best = e; } }
+  }
+  return best ? { tier: best.tier, label: best.label } : { tier: 'x', label: '' };
+}
+function deepAnswers(qi, n = 3) {
+  const pool = BANK[qi].list.filter(e => e.tier === 'd' || e.tier === 'l');
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n).map(e => e.label);
+}
+const cap = s => s.replace(/\b\w/g, m => m.toUpperCase());
+
+// ===================== Screens & sea =====================
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function setDepth(m) {
+  const k = Math.min(1, m / 1200);
+  const top = `hsl(${198 - k * 20},${75 - k * 25}%,${48 - k * 38}%)`, mid = `hsl(${210 - k * 10},${80 - k * 30}%,${33 - k * 26}%)`, bot = `hsl(${220},${80 - k * 30}%,${20 - k * 16}%)`;
+  $('#sea').style.background = `linear-gradient(${top},${mid} 45%,${bot})`;
+}
+// bubbles
+const bc = $('#bubbles'), bx = bc.getContext('2d'); let bubbles = [];
+function sizeB() { bc.width = innerWidth; bc.height = innerHeight; } sizeB(); addEventListener('resize', sizeB);
+for (let i = 0; i < 40; i++) bubbles.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 2 + Math.random() * 7, s: .3 + Math.random() * .8 });
+(function loop() {
+  bx.clearRect(0, 0, bc.width, bc.height);
+  for (const b of bubbles) { b.y -= b.s; b.x += Math.sin(b.y / 40) * .3; if (b.y < -10) { b.y = bc.height + 10; b.x = Math.random() * bc.width; } bx.strokeStyle = 'rgba(255,255,255,.35)'; bx.lineWidth = 1.5; bx.beginPath(); bx.arc(b.x, b.y, b.r, 0, Math.PI * 2); bx.stroke(); }
+  requestAnimationFrame(loop);
+})();
+
+// ===================== Sound =====================
+let AC = null;
+function initAudio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); }
+function beep(f1, f2, dur, type = 'sine', vol = .06, delay = 0) { if (!AC) return; try { const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .02); } catch (e) {} }
+const sfx = { send: () => beep(500, 900, .12, 'sine', .06), tier: t => { const n = TORDER[t] || 0; for (let i = 0; i < n; i++) beep(500 + i * 160, 500 + i * 160, .1, 'triangle', .05, i * .09); if (!n) beep(300, 180, .2, 'sine', .05); }, tick: () => beep(900, 900, .04, 'square', .02), win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, f, .16, 'square', .045, i * .12)) };
+
+// ===================== GAME ENGINE (runs on the host or locally vs robot) =====================
+// state shared to everyone
+let G = null;          // { players:[{id,name,score,bot}], qs:[...], n, phase }
+let me = { id: 'me', name: 'You' };
+let net = null;        // { role:'host'|'client', peer, conns:Map, conn }
+let roundTimer = null, botTimers = [], answers = {}, myAnswered = false, countdownRAF = 0;
+
+function pickQuestions() { const idx = BANK.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx.slice(0, NUM_Q); }
+function broadcast(msg) { if (net && net.role === 'host') for (const c of net.conns.values()) { try { c.send(msg); } catch (e) {} } }
+function hostApply(msg) { broadcast(msg); handle(msg); }   // host sends to everyone and to itself
+
+function startGame() {
+  G.qs = pickQuestions(); G.n = -1; G.players.forEach(p => p.score = 0);
+  nextQuestion();
+}
+function nextQuestion() {
+  G.n++;
+  if (G.n >= NUM_Q) { hostApply({ t: 'end', players: G.players.map(p => ({ id: p.id, name: p.name, score: p.score, bot: p.bot })) }); G.phase = 'end'; return; }
+  answers = {}; G.phase = 'q';
+  hostApply({ t: 'q', n: G.n, qi: G.qs[G.n], time: Q_TIME, players: G.players.map(p => ({ id: p.id, name: p.name, score: p.score, bot: p.bot })) });
+  clearTimeout(roundTimer); roundTimer = setTimeout(endQuestion, Q_TIME * 1000 + 600);
+  // robots think…
+  botTimers.forEach(clearTimeout); botTimers = [];
+  for (const p of G.players.filter(p => p.bot)) botTimers.push(setTimeout(() => botAnswer(p), 3000 + Math.random() * 14000));
+}
+function botAnswer(p) {
+  if (G.phase !== 'q') return;
+  const qi = G.qs[G.n], r = Math.random();
+  const want = r < .42 ? 'c' : r < .72 ? 'u' : r < .88 ? 'r' : r < .95 ? 'd' : 'x';
+  const pool = BANK[qi].list.filter(e => e.tier === want);
+  const pick = want === 'x' || !pool.length ? ['umm… a sock?', 'banana?', 'no idea!', 'beep boop'][Math.floor(Math.random() * 4)] : pool[Math.floor(Math.random() * pool.length)].label;
+  receiveAnswer(p.id, pick);
+}
+function receiveAnswer(id, text) {
+  if (!G || G.phase !== 'q' || answers[id] !== undefined || !G.players.find(p => p.id === id)) return;
+  answers[id] = String(text).slice(0, 40);
+  hostApply({ t: 'answered', ids: Object.keys(answers) });
+  if (G.players.every(p => answers[p.id] !== undefined)) { clearTimeout(roundTimer); setTimeout(endQuestion, 500); }
+}
+function endQuestion() {
+  if (!G || G.phase !== 'q') return;
+  G.phase = 'reveal'; botTimers.forEach(clearTimeout);
+  const qi = G.qs[G.n];
+  const res = G.players.map(p => { const a = answers[p.id]; const j = a === undefined ? { tier: 'n', label: '' } : judge(qi, a); return { id: p.id, name: p.name, answer: a || '', tier: j.tier, label: j.label, pts: TIERS[j.tier].pts }; });
+  // same answer = split points
+  const groups = {};
+  for (const r of res) if (r.label) (groups[r.label] = groups[r.label] || []).push(r);
+  for (const g of Object.values(groups)) if (g.length > 1) for (const r of g) { r.pts = Math.round(r.pts / g.length); r.shared = g.length; }
+  for (const r of res) G.players.find(p => p.id === r.id).score += r.pts;
+  hostApply({ t: 'reveal', n: G.n, qi, res, deep: deepAnswers(qi), players: G.players.map(p => ({ id: p.id, name: p.name, score: p.score, bot: p.bot })) });
+  clearTimeout(roundTimer); roundTimer = setTimeout(nextQuestion, 7000);
+}
+
+// ===================== UI: handle messages (everyone, including host) =====================
+let L = { players: [], n: 0, qi: 0, ends: 0 };
+function myScore(players) { const p = (players || L.players).find(p => p.id === me.id); return p ? p.score : 0; }
+function chips(el, players, answered = []) {
+  el.innerHTML = players.map(p => `<span class="pl ${p.id === me.id ? 'me' : ''}">${p.bot ? '🤖' : '🤿'} ${esc(p.name)} ${answered.includes(p.id) ? '<span class="ok">✓</span>' : ''}</span>`).join('');
+}
+function handle(m) {
+  if (m.t === 'lobby') {
+    L.players = m.players;
+    chips($('#lobbyPlayers'), m.players);
+    const host = net && net.role === 'host';
+    $('#hostCtl').style.display = host ? 'block' : 'none';
+    $('#lobbyMsg').textContent = host ? (m.players.length < 2 ? 'Waiting for a friend to join… (you can start on your own too)' : `${m.players.length} players ready!`) : 'Waiting for the room maker to start the game…';
+    if (!['sQ', 'sReveal'].includes(document.querySelector('.screen.on').id)) show('sLobby');
+  }
+  else if (m.t === 'q') {
+    L.players = m.players; L.n = m.n; L.qi = m.qi; L.ends = performance.now() + m.time * 1000; myAnswered = false;
+    $('#qNum').textContent = `Question ${m.n + 1} / ${NUM_Q}`; $('#qDepth').textContent = `🤿 ${myScore()} m`;
+    $('#qText').textContent = BANK[m.qi].q;
+    $('#inAns').value = ''; $('#inAns').disabled = false; $('#btnAns').disabled = false; $('#qFeedback').textContent = '';
+    chips($('#qPlayers'), m.players);
+    show('sQ'); setTimeout(() => $('#inAns').focus(), 50);
+    cancelAnimationFrame(countdownRAF);
+    let lastS = 99;
+    const tick = () => {
+      const left = Math.max(0, L.ends - performance.now()) / 1000;
+      $('#qTimer').style.transform = `scaleX(${left / m.time})`;
+      const s = Math.ceil(left); if (s <= 5 && s < lastS && s > 0) sfx.tick(); lastS = s;
+      if (left <= 0 && !myAnswered) { $('#inAns').disabled = true; $('#btnAns').disabled = true; $('#qFeedback').textContent = '⏰ Time\'s up!'; }
+      if (left > 0 || document.querySelector('.screen.on').id === 'sQ') countdownRAF = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  else if (m.t === 'answered') { chips($('#qPlayers'), L.players, m.ids); }
+  else if (m.t === 'reveal') {
+    cancelAnimationFrame(countdownRAF);
+    L.players = m.players;
+    $('#rNum').textContent = `Question ${m.n + 1} / ${NUM_Q}`; $('#rDepth').textContent = `🤿 ${myScore()} m`; setDepth(myScore());
+    $('#rText').textContent = BANK[m.qi].q;
+    $('#rList').innerHTML = m.res.map(r => { const T = TIERS[r.tier]; return `<div class="res"><span class="fish">${T.fish}</span><span class="who">${esc(r.name)}${r.id === me.id && r.name !== 'You' ? ' (you)' : ''}</span><span class="ans">${r.answer ? esc(r.answer) : '—'}<small>${T.name}${r.shared ? ` · same as ${r.shared - 1} other${r.shared > 2 ? 's' : ''}, points split` : ''}</small></span><span class="pts">+${r.pts}</span></div>`; }).join('');
+    $('#rCould').innerHTML = m.deep && m.deep.length ? `Deep answers you could have tried: <b>${m.deep.map(x => esc(cap(x))).join(', ')}</b>` : '';
+    $('#rNext').textContent = m.n + 1 < NUM_Q ? 'Next question coming up…' : 'Final scores coming up…';
+    const mine = m.res.find(r => r.id === me.id); if (mine) sfx.tier(mine.tier);
+    show('sReveal');
+  }
+  else if (m.t === 'end') {
+    const ps = [...m.players].sort((a, b) => b.score - a.score);
+    const medals = ['🥇', '🥈', '🥉'];
+    $('#eBoard').innerHTML = ps.map((p, i) => `<div class="brow"><span class="medal">${medals[i] || '🐚'}</span>${p.bot ? '🤖' : '🤿'} ${esc(p.name)}${p.id === me.id && p.name !== 'You' ? ' (you)' : ''}<span class="d">${p.score} m</span></div>`).join('');
+    const top = ps[0], tie = ps.length > 1 && ps[1].score === top.score;
+    $('#eTitle').textContent = tie ? "It's a draw! 🤝" : top.id === me.id ? 'You dived deepest! 🏆' : `${top.name} dived deepest!`;
+    const host = !net || net.role === 'host';
+    $('#eBtns').innerHTML = host ? `<button class="btn aqua" style="width:auto" id="eAgain">🔁 Play again</button><button class="btn ghost" id="eHome">🏠 Menu</button>` : `<button class="btn ghost" id="eHome">🏠 Leave</button>`;
+    $('#eMsg').textContent = host ? '' : 'Waiting for the room maker to start another game…';
+    if (top.id === me.id) sfx.win();
+    show('sEnd');
+    if ($('#eAgain')) $('#eAgain').onclick = () => { if (net) { G.phase = 'lobby'; startGame(); } else startRobot(); };
+    $('#eHome').onclick = goHome;
+    saveBestDepth(myScore(m.players));
+  }
+  else if (m.t === 'kick') { leaveNet(); show('sJoin'); $('#joinMsg').className = 'msg err'; $('#joinMsg').textContent = m.reason; }
+}
+function saveBestDepth(d) { try { const b = +localStorage.getItem('turnerio.braindive.best') || 0; if (d > b) localStorage.setItem('turnerio.braindive.best', d); } catch (e) {} }
+
+// answering
+$('#ansForm').addEventListener('submit', e => {
+  e.preventDefault(); initAudio();
+  const v = $('#inAns').value.trim(); if (!v || myAnswered) return;
+  myAnswered = true; $('#inAns').disabled = true; $('#btnAns').disabled = true;
+  $('#qFeedback').textContent = '📨 Answer locked in! Waiting for the others…'; sfx.send();
+  if (!net || net.role === 'host') receiveAnswer(me.id, v); else net.conn.send({ t: 'answer', text: v.slice(0, 40) });
+});
+
+// ===================== ROBOT MODE =====================
+function startRobot() {
+  initAudio(); leaveNet();
+  me = { id: 'me', name: savedName() || 'You' };
+  G = { players: [{ id: 'me', name: me.name, score: 0 }, { id: 'robot', name: 'Robo Ray', score: 0, bot: true }], phase: 'lobby' };
+  setDepth(0); startGame();
+}
+
+// ===================== MULTIPLAYER (private rooms with your own 6-digit code) =====================
+const ROOM = code => 'turnerio-braindive-room-' + code;
+function savedName() { try { return localStorage.getItem('turnerio.braindive.name') || ''; } catch (e) { return ''; } }
+function joinMsg(t, err) { $('#joinMsg').className = 'msg' + (err ? ' err' : ''); $('#joinMsg').textContent = t; }
+function cleanName(s) { return String(s || '').replace(/[<>]/g, '').trim().slice(0, 14); }
+function leaveNet() {
+  clearTimeout(roundTimer); botTimers.forEach(clearTimeout); cancelAnimationFrame(countdownRAF);
+  if (net) { try { if (net.conn) net.conn.close(); for (const c of (net.conns || new Map()).values()) c.close(); net.peer.destroy(); } catch (e) {} }
+  net = null; G = null;
+}
+function goHome() { leaveNet(); setDepth(0); show('sHome'); }
+
+function goOnline() {
+  initAudio();
+  const name = cleanName($('#inName').value), code = $('#inCode').value.trim();
+  if (!name) return joinMsg('Type your name first 🙂', true);
+  if (!/^\d{6}$/.test(code)) return joinMsg('The code needs to be exactly 6 numbers', true);
+  if (!window.Peer) return joinMsg("Multiplayer can't connect here. Try it on your turner.io website, or play against the robot!", true);
+  try { localStorage.setItem('turnerio.braindive.name', name); } catch (e) {}
+  $('#btnGo').disabled = true; joinMsg('🌊 Diving in…');
+  leaveNet();
+  me = { id: null, name };
+  // try to MAKE the room with this code. If it's taken, JOIN it instead.
+  const peer = new Peer(ROOM(code));
+  let settled = false;
+  peer.on('open', () => { settled = true; becomeHost(peer, code); });
+  peer.on('error', err => {
+    if (!settled && err.type === 'unavailable-id') { settled = true; try { peer.destroy(); } catch (e) {} joinRoom(code); return; }
+    if (!settled) { settled = true; $('#btnGo').disabled = false; joinMsg(err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' ? "Couldn't reach the game server. Check your internet and try again." : 'Something went wrong (' + err.type + '). Try again!', true); }
+  });
+  setTimeout(() => { if (!settled) { settled = true; try { peer.destroy(); } catch (e) {} $('#btnGo').disabled = false; joinMsg("Couldn't connect. Check your internet and try again.", true); } }, 12000);
+}
+function becomeHost(peer, code) {
+  me.id = 'host';
+  net = { role: 'host', peer, conns: new Map(), code };
+  G = { players: [{ id: 'host', name: me.name, score: 0 }], phase: 'lobby' };
+  $('#btnGo').disabled = false;
+  $('#lobbyCode').textContent = code; $('#lobbyTip').textContent = 'You made this room! Tell your friends the code so they can join.';
+  sendLobby();
+  peer.on('connection', c => {
+    c.on('open', () => {});
+    c.on('data', d => {
+      if (!d || typeof d !== 'object') return;
+      if (d.t === 'hello') {
+        if (G.phase !== 'lobby' && G.phase !== 'end') { c.send({ t: 'kick', reason: 'That game has already started — try again in a minute!' }); setTimeout(() => c.close(), 300); return; }
+        if (G.players.length >= 8) { c.send({ t: 'kick', reason: 'That room is full (8 players max).' }); setTimeout(() => c.close(), 300); return; }
+        let name = cleanName(d.name) || 'Player';
+        while (G.players.some(p => p.name.toLowerCase() === name.toLowerCase())) name = name.slice(0, 12) + Math.floor(Math.random() * 10);
+        net.conns.set(c.peer, c);
+        G.players.push({ id: c.peer, name, score: 0 });
+        c.send({ t: 'welcome', id: c.peer, name });
+        sendLobby();
+      } else if (d.t === 'answer') receiveAnswer(c.peer, String(d.text || ''));
+    });
+    c.on('close', () => { if (!net) return; net.conns.delete(c.peer); if (G) { G.players = G.players.filter(p => p.id !== c.peer); if (G.phase === 'lobby' || G.phase === 'end') sendLobby(); else if (G.phase === 'q' && G.players.every(p => answers[p.id] !== undefined)) endQuestion(); } });
+  });
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+}
+function sendLobby() { hostApply({ t: 'lobby', players: G.players.map(p => ({ id: p.id, name: p.name })) }); }
+function joinRoom(code) {
+  const peer = new Peer();
+  net = { role: 'client', peer, code };
+  peer.on('open', id => {
+    me.id = id;
+    const conn = peer.connect(ROOM(code), { reliable: true });
+    net.conn = conn;
+    let ok = false;
+    conn.on('open', () => conn.send({ t: 'hello', name: me.name }));
+    conn.on('data', d => {
+      if (!d || typeof d !== 'object') return;
+      if (d.t === 'welcome') { ok = true; me.name = d.name; $('#btnGo').disabled = false; $('#lobbyCode').textContent = code; $('#lobbyTip').textContent = 'You joined your friend\'s room!'; return; }
+      handle(d);
+    });
+    conn.on('close', () => { if (!net || net.peer !== peer) return; leaveNet(); show('sJoin'); joinMsg(ok ? 'The room maker left the game.' : "Couldn't join that room. Check the code and try again.", true); $('#btnGo').disabled = false; });
+    setTimeout(() => { if (!ok && net && net.peer === peer) { leaveNet(); $('#btnGo').disabled = false; joinMsg("Couldn't join that room — maybe the code was just closed. Try again!", true); } }, 10000);
+  });
+  peer.on('error', err => { if (net && net.peer === peer) { leaveNet(); $('#btnGo').disabled = false; joinMsg(err.type === 'peer-unavailable' ? 'That room has closed. Try again to make a new one!' : "Couldn't connect (" + err.type + '). Try again!', true); } });
+}
+
+// ===================== Buttons =====================
+$('#goRobot').onclick = startRobot;
+$('#goFriends').onclick = () => { initAudio(); $('#inName').value = $('#inName').value || savedName(); joinMsg(''); show('sJoin'); setTimeout(() => ($('#inName').value ? $('#inCode') : $('#inName')).focus(), 50); };
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = goHome);
+$('#inCode').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+$('#btnGo').onclick = goOnline;
+$('#inCode').addEventListener('keydown', e => { if (e.key === 'Enter') goOnline(); });
+$('#inName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#inCode').focus(); });
+$('#btnStart').onclick = () => { if (net && net.role === 'host' && G && (G.phase === 'lobby' || G.phase === 'end')) startGame(); };
+$('#btnLeave').onclick = () => { goHome(); };
+addEventListener('beforeunload', () => leaveNet());
+
+window.__bd = { BANK, judge, norm, get G() { return G; }, get net() { return net; } };
+})();
+</script>
+</body>
+</html>
